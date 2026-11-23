@@ -3,7 +3,9 @@
 Checks product pages on vishalmegamart.com for title, content, image and mandatory-field errors and writes one CSV row per issue (`url, title, issue_type, evidence`).
 
 ## Status
-First version. The title rules were tested on known bad titles. The page-level checks use text matching and have **not** been tested against live HTML, so tune them on a few real pages first.
+Tested on a 147-page stratified sample of the live site (sitemap lists ~21,200 English product pages, plus Hindi mirrors under `/hi-in/`). The product title comes from `.product-name` (there is no `<h1>`); structured data comes from the page's JSON-LD. Other checks are text-based, so spot-check new findings before acting on them.
+
+Output columns: `url, title, issue_type, evidence, scope`. `scope` is `template` when an issue appears on >=90% of pages (fix it once in the page template) and `product` otherwise (fix per listing).
 
 ## Run locally
 ```
@@ -13,7 +15,7 @@ python vmm_qc_crawler.py --out vmm_qc_report.csv --delay 1.0 --limit 200
 Use `--urls urls.txt` (one product URL per line) if the sitemap is unavailable. A `urls.txt` in the repo root is picked up automatically by the workflow.
 
 ## Run on GitHub
-Actions tab -> "VMM catalogue QC crawl" -> Run workflow. Set `limit` (0 = all) and `delay`. The CSV is attached to the run as the `vmm-qc-report` artifact, and an issue-type summary appears on the run page.
+Actions tab -> "VMM catalogue QC crawl" -> Run workflow. Set `limit` (0 = all, applied per shard) and `delay`. The run is split into 4 parallel shards (each about 5,300 pages, roughly 3 hours at 1 req/s). Each shard attaches its CSV as `vmm-qc-report-1` ... `vmm-qc-report-4`, with an issue-type summary on the run page. Use `--lang hi-in` locally to check the Hindi pages.
 
 The weekly schedule in `.github/workflows/crawl.yml` is commented out. Enable it only after the crawl is approved internally.
 

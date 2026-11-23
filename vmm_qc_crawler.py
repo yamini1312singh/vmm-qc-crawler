@@ -16,15 +16,14 @@ How it works:
 Selectors are deliberately text-based because the page markup was not inspected;
 tune them against a few real pages first.
 """
-import argparse, csv, re, sys, time, collections
+import argparse, csv, json, re, sys, time, collections
 import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://www.vishalmegamart.com"
 HEADERS = {"User-Agent": "VMM-internal-QC-bot/0.1 (contact: catalogue-qc)"}
 
-PLACEHOLDERS = ["null", "Modal Title", "Template 1", "Banner-1", "undefined",
-                "Lorem ipsum", "TBD", "within **days**", "within days of", "Privacy Privacy"]
+PLACEHOLDERS = ["Modal Title", "Lorem ipsum", "within days of", "Privacy Privacy", "image number null"]
 KNOWN_TYPOS = {"handkercheif": "handkerchief", "ingrediants": "ingredients",
                "quaranteed": "guaranteed", "ratten": "rattan", "vishalmegamarket": "vishalmegamart"}
 COLOUR_WORDS = ["Black", "White", "Off White", "Navy Blue", "Blue", "Light Blue", "Dark Blue", "Mid Blue",
@@ -47,7 +46,7 @@ def get(url, retries=2):
     return None
 
 
-def sitemap_urls(limit=None):
+def sitemap_urls(limit=None, lang="en-in"):
     urls, queue = [], [BASE + "/sitemap_index.xml"]
     while queue:
         xml = get(queue.pop())
@@ -58,8 +57,9 @@ def sitemap_urls(limit=None):
             u = loc.text.strip()
             if u.endswith(".xml"):
                 queue.append(u)
-            elif re.search(r"/\d{8,}[A-Z]{0,4}\.html$", u):   # product URLs end in the SKU
-                urls.append(u)
+            elif re.search(r"/\d{8,}[A-Z]{0,4}(-m)?\.html$", u):   # product URLs end in the SKU (food ends -m)
+                if not lang or f"/{lang}/" in u:
+                    urls.append(u)
         if limit and len(urls) >= limit:
             break
     return urls[:limit] if limit else urls
@@ -101,59 +101,87 @@ def title_checks(title):
     return issues
 
 
+def clean(s):
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
 def check_page(url, html):
     soup = BeautifulSoup(html, "lxml")
-    text = soup.get_text(" ", strip=True)
-    h1 = soup.find("h1")
-    title = h1.get_text(strip=True) if h1 else (soup.title.get_text(strip=True) if soup.title else "")
-    rows = [(url, t, tag, ev) for tag, ev in title_checks(title)]
-    issues = []
 
-    # Placeholders and typos anywhere on the page
-    for p in PLACEHOLDERS:
-        if p.lower() in text.lower() or p.lower() in html.lower():
-            issues.append(("Placeholder / template text left in page", p))
+    # Structured data first (scripts are removed afterwards so JS never counts as page text)
+    ld = {}
+    for sc in soup.find_all("script", type="application/ld+json"):
+        try:
+            d = json.loads(sc.string or "")
+            if isinstance(d, dict) and d.get("@type") == "Product":
+                ld = d
+                break
+        except ValueError:
+            pass
+    for tag in soup(["script", "style", "noscript"]):
+        tag.decompose()
+
+    el = soup.select_one(".product-name")
+    og = soup.find("meta", property="og:title")
+    title = clean(el.get_text(" ")) if el else clean((og or {}).get("content", "")).replace(" | Vishal Mega Mart India", "")
+    brand = clean(((ld.get("brand") or {}).get("name")) if isinstance(ld.get("brand"), dict) else "")
+    text = soup.get_text(" ", strip=True)
+    issues = list(title_checks(title))
+
+    # Placeholder / template text in visible copy
+    for ph in PLACEHOLDERS:
+        if ph.lower() in text.lower():
+            issues.append(("Placeholder / template text visible on page", ph))
     for typo in KNOWN_TYPOS:
         if typo in text.lower():
             issues.append(("Known typo on page", typo))
 
-    # Mandatory fields (Legal Metrology + PDP basics)
-    if not re.search(r"\bMRP\b|Price reduced from", text):
+    # Mandatory fields (Legal Metrology + PDP basics); text-based, so confirm on a few pages
+    if not re.search(r"\bMRP\b|M\.R\.P|Price reduced from", text):
         issues.append(("MRP not shown on PDP", ""))
-    if not re.search(r"Net (Quantity|Qty)", text, re.I):
+    if not re.search(r"Net (Quantity|Qty|Weight|Wt)|Net Content", text, re.I):
         issues.append(("Net quantity not labelled", ""))
     if not re.search(r"Manufacturer", text, re.I):
         issues.append(("Manufacturer details missing", ""))
     if not re.search(r"Country of origin", text, re.I):
         issues.append(("Country of origin missing", ""))
     desc = soup.select_one("[class*=description], #description, .product-description")
-    if not desc or len(desc.get_text(strip=True)) < 40:
+    if not desc or len(clean(desc.get_text())) < 40:
         issues.append(("No product description", ""))
-    if re.search(r"0 Reviews?", text) and soup.select("[class*=rating] [class*=star], [class*=star]"):
+    if re.search(r"\b0 Reviews?\b", text) and soup.select("[class*=star]"):
         issues.append(("Star rating shown with 0 reviews", ""))
+
+    # Structured data (SEO / rich results)
+    if ld:
+        d = clean(str(ld.get("description", "")))
+        if d.upper() == "SPECIFICATIONS" or len(d) < 15:
+            issues.append(("Structured data: description is a placeholder", d))
+        imgs = ld.get("image") or []
+        if not imgs or any(i is None for i in imgs):
+            issues.append(("Structured data: image URLs are null", f"{len(imgs)} images listed"))
+        nm = clean(ld.get("name", ""))
+        if nm and title and nm.lower() != title.lower():
+            issues.append(("Structured data name differs from page title", f"{nm}  vs  {title}"))
+    else:
+        issues.append(("No Product structured data", ""))
 
     # Images
     alts = [i.get("alt", "") for i in soup.find_all("img")]
-    if any(re.search(r",\s*,|\bnull\b|number null", a) for a in alts):
-        issues.append(("Image alt text malformed (empty field / null)", next(a for a in alts if re.search(r",\s*,|null", a))))
+    bad = [a for a in alts if re.search(r",\s*,|\bnull\b", a)]
+    if bad:
+        issues.append(("Image alt text malformed (empty field / null)", bad[0]))
     if any(a.strip() == "Banner-1" for a in alts):
         issues.append(("Placeholder alt text 'Banner-1'", ""))
 
-    # Title colour vs selected colour / swatches (apparel)
-    t_colours = [c for c in COLOUR_WORDS if re.search(rf"\b{c}\b", title)]
-    swatch = " ".join(alts)
+    # Title colour vs images/swatches (brand names such as 'Pink Almirah' are ignored)
+    t = title.replace(brand, "") if brand else title
+    t_colours = [c for c in COLOUR_WORDS if re.search(rf"\b{c}\b", t)]
     if t_colours:
         main = max(t_colours, key=len)
-        if main.lower() not in swatch.lower():
+        if main.lower() not in " ".join(alts).lower():
             issues.append(("Title colour not found in image alt/swatch", f"title colour '{main}'"))
 
-    # Breadcrumb duplicates
-    crumbs = [a.get_text(strip=True) for a in soup.select("[class*=breadcrumb] a")]
-    if len(crumbs) != len(set(crumbs)):
-        issues.append(("Breadcrumb rendered twice / duplicated", " > ".join(crumbs)))
-
-    rows += [(url, title, tag, ev) for tag, ev in issues]
-    return title, rows
+    return title, [(url, title, tag, ev) for tag, ev in issues]
 
 
 def main():
@@ -161,34 +189,60 @@ def main():
     ap.add_argument("--out", default="vmm_qc_report.csv")
     ap.add_argument("--urls", help="file with product URLs, one per line")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--shard", default="1/1", help="i/n: crawl every n-th URL starting at i (to split a full run)")
+    ap.add_argument("--lang", default="en-in", help="en-in, hi-in, or '' for all languages")
     ap.add_argument("--delay", type=float, default=1.0)
     a = ap.parse_args()
 
-    urls = [l.strip() for l in open(a.urls)] if a.urls else sitemap_urls(a.limit)
+    urls = [l.strip() for l in open(a.urls) if l.strip()] if a.urls else sitemap_urls(None, a.lang)
     if not urls:
         sys.exit("No product URLs found. Supply --urls urls.txt")
+    i, n_sh = (int(x) for x in a.shard.split("/"))
+    urls = urls[i - 1::n_sh]
     if a.limit:
         urls = urls[:a.limit]
 
     titles = collections.defaultdict(list)
-    with open(a.out, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["url", "title", "issue_type", "evidence"])
+    buf = []
+    class Buf:                      # collect rows so issues can be tagged by scope at the end
+        def writerow(self, r): buf.append(r)
+        def writerows(self, rs): buf.extend(rs)
+    if True:
+        w = Buf()
         for n, u in enumerate(urls, 1):
             html = get(u)
             if not html:
                 w.writerow([u, "", "Page not fetchable", ""])
                 continue
-            title, rows = check_page(u, html)
+            try:
+                title, rows = check_page(u, html)
+            except Exception as e:           # one bad page must not stop the run
+                w.writerow([u, "", "Checker error", repr(e)])
+                continue
             titles[title].append(u)
             w.writerows(rows)
             if n % 50 == 0:
                 print(f"{n}/{len(urls)} pages", file=sys.stderr)
+            if n % 500 == 0:                      # checkpoint so an interrupted run keeps its work
+                with open(a.out + ".partial", "w", newline="", encoding="utf-8") as pf:
+                    csv.writer(pf).writerows([["url", "title", "issue_type", "evidence"]] + buf)
             time.sleep(a.delay)
         for t, us in titles.items():           # duplicate titles across different SKUs
             if t and len(us) > 1:
                 for u in us:
                     w.writerow([u, t, "Duplicate title across SKUs", f"{len(us)} products share this title"])
+    pages = {r[0] for r in buf}
+    per_type = collections.defaultdict(set)
+    for r in buf:
+        per_type[r[2]].add(r[0])
+    npages = max(len(urls), 1)
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        out = csv.writer(f)
+        out.writerow(["url", "title", "issue_type", "evidence", "scope"])
+        for r in buf:
+            share = len(per_type[r[2]]) / npages
+            scope = "template (>=90% of pages)" if share >= 0.9 and npages >= 30 else "product"
+            out.writerow(list(r) + [scope])
     print("Done ->", a.out)
 
 
