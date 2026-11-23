@@ -1,0 +1,59 @@
+name: VMM catalogue QC crawl
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max product pages to check (0 = all)"
+        default: "200"
+      delay:
+        description: "Seconds between requests (keep >= 1)"
+        default: "1.0"
+  # Uncomment after the crawl has been approved internally:
+  # schedule:
+  #   - cron: "30 20 * * 0"   # Sundays 02:00 IST
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run crawler
+        run: |
+          LIMIT="${{ github.event.inputs.limit || '200' }}"
+          DELAY="${{ github.event.inputs.delay || '1.0' }}"
+          ARGS="--out vmm_qc_report.csv --delay $DELAY"
+          if [ "$LIMIT" != "0" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ -f urls.txt ]; then ARGS="$ARGS --urls urls.txt"; fi
+          python vmm_qc_crawler.py $ARGS
+
+      - name: Summarise issues by type
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import csv, collections, os
+          if os.path.exists("vmm_qc_report.csv"):
+              c = collections.Counter(r["issue_type"] for r in csv.DictReader(open("vmm_qc_report.csv", encoding="utf-8")))
+              print("| Issue type | Count |\n|---|---|")
+              for k, v in c.most_common():
+                  print(f"| {k} | {v} |")
+          else:
+              print("No report produced.")
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vmm-qc-report
+          path: vmm_qc_report.csv
+          if-no-files-found: warn

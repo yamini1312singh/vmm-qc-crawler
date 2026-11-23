@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+vmm_qc_report.csv
+.venv/
