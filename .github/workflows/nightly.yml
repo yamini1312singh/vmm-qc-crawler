@@ -42,7 +42,7 @@ jobs:
 
       - name: Product pages (text and image checks)
         run: |
-          ARGS="--out vmm_qc_report.csv --workers 6 --delay 0.5 --images --shard ${{ steps.slice.outputs.slice }}"
+          ARGS="--out vmm_qc_report.csv --workers 6 --delay 0.5 --max-minutes 310 --images --shard ${{ steps.slice.outputs.slice }}"
           LIMIT="${{ github.event.inputs.limit || '0' }}"
           if [ "$LIMIT" != "0" ]; then ARGS="$ARGS --limit $LIMIT"; fi
           python vmm_qc_crawler.py $ARGS

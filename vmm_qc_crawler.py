@@ -330,6 +330,7 @@ def main():
     ap.add_argument("--lang", default="en-in", help="en-in, hi-in, or '' for all languages")
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=1, help="pages fetched in parallel (request rate ~ workers / (delay + page time))")
+    ap.add_argument("--max-minutes", type=float, default=0, help="stop starting new pages after this many minutes and finish cleanly with what was crawled")
     ap.add_argument("--images", action="store_true", help="also download and analyse the primary image of each page")
     a = ap.parse_args()
 
@@ -345,7 +346,13 @@ def main():
     buf = []
     from concurrent.futures import ThreadPoolExecutor
 
+    t0 = time.time()
+    skipped = [0]
+
     def one(u):
+        if a.max_minutes and time.time() - t0 > a.max_minutes * 60:
+            skipped[0] += 1
+            return u, None, []               # out of time: leave this page for the next run
         html = get(u)
         time.sleep(a.delay)                  # each worker pauses after every page
         if not html:
@@ -358,6 +365,8 @@ def main():
 
     with ThreadPoolExecutor(max(1, a.workers)) as ex:
         for n, (u, title, rows) in enumerate(ex.map(one, urls), 1):
+            if title is None:
+                continue
             if title:
                 titles[title].append(u)
             buf.extend(rows)
@@ -374,7 +383,9 @@ def main():
     per_type = collections.defaultdict(set)
     for r in buf:
         per_type[r[2]].add(r[0])
-    npages = max(len(urls), 1)
+    if skipped[0]:
+        print(f"Time budget reached: {skipped[0]} of {len(urls)} pages left for the next run", file=sys.stderr, flush=True)
+    npages = max(len(urls) - skipped[0], 1)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         out = csv.writer(f)
         out.writerow(["url", "title", "issue_type", "evidence", "scope"])

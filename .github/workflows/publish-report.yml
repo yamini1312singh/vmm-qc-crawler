@@ -94,7 +94,7 @@ jobs:
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file issue_body.md || echo "could not create issue"
 
   notify_failure:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+    if: github.event_name == 'workflow_run' && (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out')
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
