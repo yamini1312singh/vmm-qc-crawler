@@ -17,8 +17,7 @@ from bs4 import BeautifulSoup
 
 BASE = "https://www.vishalmegamart.com"
 HEADERS = {"User-Agent": "VMM-internal-QC-bot/0.1 (contact: catalogue-qc)"}
-MODIFIERS = {"single", "double", "king", "queen", "size", "and", "the", "for", "men", "mens", "women", "womens",
-             "kids", "boys", "girls", "all", "other", "more", "new", "bed", "covers", "cover"}
+MODIFIERS = {"single", "double", "king", "queen", "size", "and", "the", "for", "all", "other", "more", "new", "bed", "covers", "cover", "fashion"}
 
 
 def get(url):
@@ -66,7 +65,8 @@ def tile_checks(url, soup):
         img = t.select_one("img.tile-image")
         src = img.get("src", "") if img else ""
         label = name or "(no name)"
-        if not name or re.search(r"\b(null|undefined|NaN)\b", txt, re.I):
+        core = name + " " + ptxt                 # promo and rating text is ignored for the null test
+        if not name or re.search(r"\b(null|undefined|NaN)\b", core, re.I):
             rows.append((link or url, label, "PLP: tile with missing name / null text", txt[:100]))
         unavailable = bool(re.search(r"not available", ptxt, re.I) or re.search(r"out of stock|sold out|currently unavailable", txt, re.I))
         if unavailable:
