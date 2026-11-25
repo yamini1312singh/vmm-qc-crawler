@@ -59,7 +59,7 @@ def verdicts(m):
     ratio = m["w"] / m["h"]
     low_res = m["w"] < 800 or m["h"] < 800
     blurry = m["sharp"] < 4 and m["contrast"] > 18          # soft focus on a non-blank image
-    blocky = m["blk"] > 1.35
+    blocky = m["blk"] > 1.5
     if low_res or blurry or blocky:
         why = []
         if low_res: why.append(f"source only {m['w']}x{m['h']}px (PDP shows 900px)")

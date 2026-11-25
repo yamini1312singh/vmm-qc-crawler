@@ -26,7 +26,11 @@ DROP = {"Title: word repeated (review)", "Structured data name differs from page
         # single price without discount is expected; net-quantity label and 0-review stars are not checked
         "MRP not shown on PDP", "No MRP label or struck-through MRP (single price shown)",
         "Net quantity not labelled", "No 'Net Quantity' label (quantity shown as Size/Capacity)",
-        "Star rating shown with 0 reviews", "Title colour not found in image alt/swatch"}
+        "Star rating shown with 0 reviews", "Title colour not found in image alt/swatch",
+        # search-engine structured data and unavailable-product checks removed by request
+        "Structured data: description is a placeholder", "Structured data: image URLs are null",
+        "No brand in structured data", "No Product structured data",
+        "PLP: unavailable product shown"}
 BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
 
 

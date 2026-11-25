@@ -148,7 +148,7 @@ def title_pack_size(title):
     m = re.search(r"\b(?:pack|set|combo)\s+of\s+(\d+)\b|\((\d+)\s*(?:pcs?|pieces)\.?\)|\b(\d+)\s*(?:pcs?|pieces)\b", title, re.I)
     if m:
         return int(next(g for g in m.groups() if g))
-    if re.search(r"\b(combo|pack of|set of)\b", title, re.I):
+    if re.search(r"\b(combo|pack|set|kit|pair)\b", title, re.I):
         return 0            # a pack/set wording without a number
     return None
 
@@ -264,24 +264,13 @@ def check_page(url, html, images=False):
         issues.append(("No product description", ""))
     issues.extend(pack_checks(title, specs))
 
-    # Structured data (SEO / rich results)
-    if ld:
-        d = clean(str(ld.get("description", "")))
-        if d.upper() == "SPECIFICATIONS" or len(d) < 15:
-            issues.append(("Structured data: description is a placeholder", d))
-        imgs = ld.get("image") or []
-        if not imgs or any(i is None for i in imgs):
-            issues.append(("Structured data: image URLs are null", f"{len(imgs)} images listed"))
-        # Brand must be visible in the page title (the brand-less name in JSON-LD itself is fine)
-        if brand and title:
-            def norm(s):
-                return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
-            if norm(brand) not in norm(title):
-                issues.append(("Brand missing from visible title (generic title)", f"brand '{brand}' | title '{title}'"))
-        elif not brand:
-            issues.append(("No brand in structured data", ""))
-    else:
-        issues.append(("No Product structured data", ""))
+    # Search-engine structured data is not checked (removed by request). The brand it carries is
+    # still used to tell whether the visible title shows the brand.
+    if brand and title:
+        def norm(x):
+            return re.sub(r"[^a-z0-9]", "", x.lower().replace("&", "and"))
+        if norm(brand) not in norm(title):
+            issues.append(("Brand missing from visible title (generic title)", f"brand '{brand}' | title '{title}'"))
 
     # Images
     alts = [i.get("alt", "") for i in soup.find_all("img")]

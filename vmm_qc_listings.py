@@ -6,8 +6,8 @@
 Reads the category pages from the sitemap plus the home page, and writes one row per issue:
   url, title, issue_type, evidence, scope
 Checks
-  PLP: product tile with no name / 'null' text, no price, price 0, 'Product not available',
-       'Out of stock' tile, missing or placeholder image
+  PLP: product tile with no name / 'null' text, no price, price 0, missing or placeholder image
+       (unavailable products are allowed and not flagged)
   Banners: two tiles on the same page that lead to the same category (same destination, or the same
        label once plurals and size/type words such as Single/Double/King are ignored)
 """
@@ -68,8 +68,9 @@ def tile_checks(url, soup):
         label = name or "(no name)"
         if not name or re.search(r"\b(null|undefined|NaN)\b", txt, re.I):
             rows.append((link or url, label, "PLP: tile with missing name / null text", txt[:100]))
-        if re.search(r"not available", ptxt, re.I) or re.search(r"out of stock|sold out|currently unavailable", txt, re.I):
-            rows.append((link or url, label, "PLP: unavailable product shown", re.sub(r"\s+", " ", txt)[:100]))
+        unavailable = bool(re.search(r"not available", ptxt, re.I) or re.search(r"out of stock|sold out|currently unavailable", txt, re.I))
+        if unavailable:
+            pass                            # unavailable products are allowed on listing pages
         elif not re.search(r"\d", ptxt) or re.search(r"₹\s*0(\.00)?(\s|$)", ptxt):
             rows.append((link or url, label, "PLP: product shown without a valid price", ptxt[:60]))
         if not src or "placeholder" in src or "null" in src:
@@ -95,6 +96,11 @@ def banner_checks(url, soup):
         for h2, l2 in tiles[i + 1:]:
             if (h1, l1) == (h2, l2) or (h1, h2) in seen:
                 continue
+            p1, p2 = h1.rstrip("/"), h2.rstrip("/")
+            if p1.startswith(p2 + "/") or p2.startswith(p1 + "/"):
+                continue                      # parent and child category (Food / Processed Foods) is normal
+            if len([x for x in p1.split("/") if x]) <= 2 or len([x for x in p2.split("/") if x]) <= 2:
+                continue                      # a top-level department tile next to its own sub-categories
             n1, n2 = norm_label(l1), norm_label(l2)
             same_dest = h1.rstrip("/") == h2.rstrip("/") and l1 != l2
             same_cat = n1 and n2 and (n1 == n2 or n1 <= n2 or n2 <= n1) and h1 != h2 and abs(len(n1) - len(n2)) <= 1
