@@ -33,3 +33,6 @@ Page: placeholder text, known typos, MRP / net quantity / manufacturer / country
 1. Run on 500 SKUs per category to set the baseline error rate.
 2. Tune selectors and add category-specific rules (apparel attributes, food Legal Metrology).
 3. Add listing-page checks for filter-value duplicates.
+
+## Reports without downloading artifacts
+When a crawl finishes, the **Publish crawl report** workflow merges the shard CSVs and commits them to the `crawl-reports` branch under `latest/` and `run-<id>/`: `summary.md`, `issues_by_type.csv`, `issues_by_department.csv`, `template_issues.csv`, `examples.csv`, plus gzipped `product_issues.csv.gz` and `all_issues.csv.gz`. To publish an older crawl, run that workflow by hand with the crawl's run ID. The branch lives in this repo, so keep the repo private.

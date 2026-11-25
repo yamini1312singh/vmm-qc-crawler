@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""
+Merge the per-shard crawler CSVs into one small, readable report set.
+
+Usage:  python scripts/merge_reports.py <shards_dir> <out_dir>
+
+<shards_dir> holds the downloaded artifacts (any layout; every vmm_qc_report.csv
+underneath is read). Writes into <out_dir>:
+  summary.md                  headline numbers and top issues
+  issues_by_type.csv          every issue type: scope, rows, pages, % of pages
+  issues_by_department.csv    product-level issues per department
+  template_issues.csv         issues on >=90% of pages, with 3 examples each
+  examples.csv                up to 5 example rows per issue type
+  product_issues.csv.gz       every product-level row (what the catalogue team fixes)
+  all_issues.csv.gz           the full merged raw output
+Scope is recomputed across all shards; duplicate titles are recomputed globally.
+"""
+import csv, collections, gzip, pathlib, sys
+
+TEMPLATE_SHARE = 0.9
+
+
+def dept(url):
+    parts = url.split("/")
+    return parts[4] if len(parts) > 5 else "unknown"
+
+
+def main(shards_dir, out_dir):
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    files = sorted(pathlib.Path(shards_dir).rglob("vmm_qc_report.csv"))
+    if not files:
+        sys.exit(f"No vmm_qc_report.csv found under {shards_dir}")
+
+    rows, seen = [], set()
+    for f in files:
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["issue_type"].startswith("Duplicate title across SKUs"):
+                    continue                      # recomputed globally below
+                key = (r["url"], r["issue_type"], r["evidence"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+
+    pages = {r["url"] for r in rows}
+    title_of = {}
+    for r in rows:
+        if r["title"] and r["url"] not in title_of:
+            title_of[r["url"]] = r["title"]
+
+    # Global duplicate titles (variants of one product also share titles, so review before acting)
+    by_title = collections.defaultdict(set)
+    for u, t in title_of.items():
+        by_title[t].add(u)
+    for t, us in by_title.items():
+        if len(us) > 1:
+            for u in us:
+                rows.append({"url": u, "title": t, "issue_type": "Duplicate title across SKUs",
+                             "evidence": f"{len(us)} products share this title"})
+
+    n_pages = len(pages)
+    pages_by_type = collections.defaultdict(set)
+    rows_by_type = collections.Counter()
+    for r in rows:
+        pages_by_type[r["issue_type"]].add(r["url"])
+        rows_by_type[r["issue_type"]] += 1
+
+    def scope(t):
+        return "template" if n_pages >= 30 and len(pages_by_type[t]) / n_pages >= TEMPLATE_SHARE else "product"
+
+    for r in rows:
+        r["scope"] = scope(r["issue_type"])
+
+    fields = ["url", "title", "issue_type", "evidence", "scope"]
+
+    def write_gz(name, subset):
+        with gzip.open(out / name, "wt", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields)
+            w.writeheader()
+            w.writerows(subset)
+
+    write_gz("all_issues.csv.gz", rows)
+    write_gz("product_issues.csv.gz", [r for r in rows if r["scope"] == "product"])
+
+    types = sorted(rows_by_type, key=lambda t: -len(pages_by_type[t]))
+    with open(out / "issues_by_type.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["issue_type", "scope", "rows", "pages", "pct_of_pages"])
+        for t in types:
+            w.writerow([t, scope(t), rows_by_type[t], len(pages_by_type[t]),
+                        round(100 * len(pages_by_type[t]) / n_pages, 1)])
+
+    ex = collections.defaultdict(list)
+    for r in rows:
+        if len(ex[r["issue_type"]]) < 5 and r["evidence"] or (len(ex[r["issue_type"]]) < 5 and r["title"]):
+            ex[r["issue_type"]].append(r)
+    with open(out / "examples.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["issue_type", "scope", "title", "evidence", "url"])
+        for t in types:
+            for r in ex[t]:
+                w.writerow([t, scope(t), r["title"], r["evidence"], r["url"]])
+
+    with open(out / "template_issues.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["issue_type", "pages", "pct_of_pages", "example_1", "example_2", "example_3"])
+        for t in types:
+            if scope(t) == "template":
+                e = [x["evidence"] or x["title"] for x in ex[t][:3]]
+                w.writerow([t, len(pages_by_type[t]), round(100 * len(pages_by_type[t]) / n_pages, 1)] + e + [""] * (3 - len(e)))
+
+    dep_pages = collections.Counter(dept(u) for u in pages)
+    dep_issue = collections.defaultdict(lambda: collections.defaultdict(set))
+    for r in rows:
+        if r["scope"] == "product":
+            dep_issue[dept(r["url"])][r["issue_type"]].add(r["url"])
+    with open(out / "issues_by_department.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["department", "pages_crawled", "issue_type", "pages_with_issue", "pct_of_department"])
+        for d in sorted(dep_issue, key=lambda x: -dep_pages[x]):
+            for t, us in sorted(dep_issue[d].items(), key=lambda x: -len(x[1])):
+                w.writerow([d, dep_pages[d], t, len(us), round(100 * len(us) / dep_pages[d], 1)])
+
+    failed = len(pages_by_type.get("Page not fetchable", set())) + len(pages_by_type.get("Checker error", set()))
+    prod_pages = {r["url"] for r in rows if r["scope"] == "product"}
+    with open(out / "summary.md", "w", encoding="utf-8") as fh:
+        fh.write(f"# VMM crawl summary\n\n- Shard files merged: {len(files)}\n- Distinct pages in the report: {n_pages}\n"
+                 f"- Pages not fetchable or checker errors: {failed}\n"
+                 f"- Pages with at least one product-level issue: {len(prod_pages)} ({round(100*len(prod_pages)/max(n_pages,1),1)}%)\n\n"
+                 "## Issue types (by pages affected)\n\n| Issue | Scope | Pages | % of pages |\n|---|---|---|---|\n")
+        for t in types:
+            fh.write(f"| {t} | {scope(t)} | {len(pages_by_type[t])} | {round(100*len(pages_by_type[t])/n_pages,1)} |\n")
+    print(open(out / "summary.md", encoding="utf-8").read())
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2])

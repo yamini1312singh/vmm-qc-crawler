@@ -1,0 +1,65 @@
+name: Publish crawl report
+
+# Runs automatically when the crawl finishes, and can also be run by hand for an
+# older crawl (give its run ID). It merges the shard CSVs and commits the result
+# to the `crawl-reports` branch, so the report can be read straight from git
+# without downloading workflow artifacts.
+
+on:
+  workflow_run:
+    workflows: ["VMM catalogue QC crawl"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID of the crawl run to publish (number at the end of the run URL)"
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download shard reports
+        run: |
+          mkdir shards
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir shards
+          find shards -name '*.csv' | sort
+
+      - name: Merge reports
+        run: python scripts/merge_reports.py shards out
+
+      - name: Publish to crawl-reports branch
+        run: |
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" crawl-reports >/dev/null 2>&1; then
+            git clone --quiet --branch crawl-reports --single-branch --depth 1 "$REMOTE" pub
+          else
+            mkdir pub && git -C pub init -q -b crawl-reports && git -C pub remote add origin "$REMOTE"
+          fi
+          rm -rf pub/latest "pub/run-${RUN_ID}"
+          mkdir -p pub/latest "pub/run-${RUN_ID}"
+          cp out/* pub/latest/
+          cp out/* "pub/run-${RUN_ID}/"
+          cd pub
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Crawl report for run ${RUN_ID}" || echo "nothing new to commit"
+          git push origin crawl-reports
+
+      - name: Show summary on the run page
+        run: cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
