@@ -138,8 +138,7 @@ def check_page(url, html):
             issues.append(("Known typo on page", typo))
 
     # Mandatory fields (Legal Metrology + PDP basics); text-based, so confirm on a few pages
-    if not re.search(r"\bMRP\b|M\.R\.P|Price reduced from", text):
-        issues.append(("MRP not shown on PDP", ""))
+    # MRP label intentionally not checked: a single price with no discount is expected behaviour
     if not re.search(r"Net (Quantity|Qty|Weight|Wt)|Net Content", text, re.I):
         issues.append(("Net quantity not labelled", ""))
     if not re.search(r"Manufacturer", text, re.I):

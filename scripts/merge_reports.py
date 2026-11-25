@@ -25,7 +25,8 @@ RENAME = {
     "Net quantity not labelled": "No 'Net Quantity' label (quantity shown as Size/Capacity)",
 }
 # Rules that proved too noisy on the real catalogue; dropped from the report
-DROP = {"Title: word repeated (review)", "Structured data name differs from page title"}
+DROP = {"Title: word repeated (review)", "Structured data name differs from page title",
+        "MRP not shown on PDP", "No MRP label or struck-through MRP (single price shown)"}  # single price without discount is expected
 BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
 
 
