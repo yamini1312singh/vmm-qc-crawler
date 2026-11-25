@@ -307,7 +307,7 @@ def check_page(url, html, images=False):
     # Fingerprint for the duplicate-listing check (merged across the whole crawl, then dropped)
     img_id = re.search(r"/(dw[0-9a-f]{8})/images/", og_img or "")
     issues.append(("_fingerprint", json.dumps({"img": img_id.group(1) if img_id else "", "colour": selected_colour,
-                                               "size": sel_size, "title": title.lower()})))
+                                               "size": sel_size, "title": title.lower(), "img_url": og_img})))
 
     # Gallery images of household pages, queued for the daily image-reading step (C45, dimensions shown)
     if any(d in url for d in ("/home-and-kitchen/", "/household-care/")):

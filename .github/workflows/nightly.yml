@@ -50,6 +50,12 @@ jobs:
       - name: Listing, category and offer pages
         run: python vmm_qc_listings.py --out listings_report.csv --delay 0.3
 
+      - name: Home screen and listing images (real browser)
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python vmm_qc_visual.py --out visual_report.csv --review-dir review
+
       - name: Record the slice
         run: echo "${{ steps.slice.outputs.slice }}" > slice.txt
 
@@ -60,5 +66,7 @@ jobs:
           path: |
             vmm_qc_report.csv
             listings_report.csv
+            visual_report.csv
+            review/
             slice.txt
           if-no-files-found: warn

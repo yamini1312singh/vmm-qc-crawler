@@ -124,13 +124,42 @@ def main(shards_dir, out_dir):
                     listing_crawled.add(r["url"])
                     continue
                 rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+    # Browser-based image checks (home screen + sample of listing pages)
+    for f in sorted(pathlib.Path(shards_dir).rglob("visual_report.csv")):
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+    # Queue for the daily image-reading step: home banners, listing grids, PDP images the pre-screen flagged, plus a PDP sample
+    import random, shutil
+    queue = []
+    for f in sorted(pathlib.Path(shards_dir).rglob("image_review_queue.csv")):
+        base = f.parent
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                shot = r.get("screenshot_file", "")
+                if shot:
+                    name = pathlib.Path(shot).name
+                    (out / "review").mkdir(exist_ok=True)
+                    if (base / name).exists():
+                        shutil.copy(base / name, out / "review" / name)
+                    shot = "review/" + name
+                queue.append([r["page_type"], r["page_url"], r["what"], shot, r["image_url"], ""])
+    flagged = {r["url"]: r["issue_type"] for r in rows if r["issue_type"].startswith("Image looks")}
+    pdp = [(u, p.get("img_url", "")) for u, p in prints.items() if p.get("img_url")]
+    random.seed(len(prints))
+    for u, img in [(u, i) for u, i in pdp if u in flagged][:30]:
+        queue.append(["pdp", u, f"PDP main image flagged by pre-screen: {flagged[u]}", "", img + ("?sw=900&sh=900" if "?" not in img else ""), flagged[u]])
+    for u, img in random.sample([x for x in pdp if x[0] not in flagged], min(10, len(pdp))):
+        queue.append(["pdp", u, "PDP main image (random sample)", "", img + ("?sw=900&sh=900" if "?" not in img else ""), ""])
+    with open(out / "image_review_queue.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["page_type", "page_url", "what", "screenshot_file", "image_url", "pre_screen_flag"]); w.writerows(queue)
     seen_slug = set()
     with open(out / "dimension_queue.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["url", "title", "image_urls"])
         for u, (t, imgs) in sorted(gallery.items()):
-            slug = u.rsplit("/", 2)[-2]
-            if imgs and slug not in seen_slug:      # one entry per product, not per colour/size
-                seen_slug.add(slug); w.writerow([u, t, " ".join(imgs)])
+            gs = u.rsplit("/", 2)[-2]
+            if imgs and gs not in seen_slug:      # one entry per product, not per colour/size
+                seen_slug.add(gs); w.writerow([u, t, " ".join(imgs)])
     with gzip.open(out / "crawled_urls.txt.gz", "wt", encoding="utf-8") as fh:
         fh.write("\n".join(sorted(set(prints) | listing_crawled)))
 

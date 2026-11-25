@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir shards
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir shards
-          find shards -name '*.csv' | sort
+          find shards -name '*.csv' -o -name '*.jpg' | sort | head -50
 
       - name: Merge reports
         run: python scripts/merge_reports.py shards out
@@ -65,8 +65,8 @@ jobs:
           fi
           rm -rf pub/latest "pub/run-${RUN_ID}"
           mkdir -p pub/latest "pub/run-${RUN_ID}" pub/state
-          cp out/* pub/latest/
-          cp out/* "pub/run-${RUN_ID}/"
+          cp -r out/* pub/latest/
+          cp -r out/* "pub/run-${RUN_ID}/"
           cp -f out/state/* pub/state/ 2>/dev/null || true
           ls -d pub/run-* 2>/dev/null | sort | head -n -7 | xargs -r rm -rf   # keep the last 7 run folders
           cd pub
