@@ -18,6 +18,7 @@ on:
 permissions:
   actions: read
   contents: write
+  issues: write
 
 jobs:
   publish:
@@ -78,3 +79,26 @@ jobs:
 
       - name: Show summary on the run page
         run: cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Email the report (GitHub issue that mentions the owner; GitHub emails the account address)
+        run: |
+          DATE=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          TITLE="VMM catalogue QC report - ${DATE}"
+          HEAD=""
+          if [ -f out/state/baseline.json ] && python3 -c "import json,sys; sys.exit(0 if str(json.load(open('out/state/baseline.json')).get('run_id'))=='${RUN_ID}' else 1)"; then
+            TITLE="Benchmark complete: VMM full-site QC baseline - ${DATE}"
+            HEAD="The full-site benchmark has finished. Every later report is compared with these numbers.\n\n"
+          fi
+          { printf "@yamini1312singh\n\n"; printf "$HEAD"; head -c 20000 out/daily_summary.md; \
+            printf "\n\nTask sheet: https://docs.google.com/spreadsheets/d/1hlErFoo8dlM-56czWfGJ7aWBiixDk1d3qpSVfrJQBeI/edit\n"; } > issue_body.md
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file issue_body.md || echo "could not create issue"
+
+  notify_failure:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "VMM QC crawl did not finish cleanly" \
+            --body "@yamini1312singh The crawl run ${{ github.event.workflow_run.html_url }} ended as ${{ github.event.workflow_run.conclusion }}. No new report was built. I will look at it." || true
