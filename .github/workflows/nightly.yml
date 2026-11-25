@@ -51,6 +51,7 @@ jobs:
         run: python vmm_qc_listings.py --out listings_report.csv --delay 0.3
 
       - name: Home screen and listing images (real browser)
+        continue-on-error: true      # a browser problem must not stop the text report
         run: |
           pip install playwright
           playwright install --with-deps chromium
