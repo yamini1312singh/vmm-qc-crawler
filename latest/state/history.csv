@@ -7,3 +7,12 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-11-25,45595059185,slice,552,Same title on different products,1
 2026-11-25,45595059185,slice,552,Offer page: no products shown,7
 2026-11-25,45595059185,slice,552,Offer page: offer not shown on any product,1
+2026-11-25,45596627622,slice,562,Placeholder / template text visible on page,1
+2026-11-25,45596627622,slice,562,Known typo on page,1
+2026-11-25,45596627622,slice,562,Manufacturer details missing,1
+2026-11-25,45596627622,slice,562,No product description,1
+2026-11-25,45596627622,slice,562,Image alt text malformed (empty field / null),1
+2026-11-25,45596627622,slice,562,Same title on different products,1
+2026-11-25,45596627622,slice,562,Offer page: no products shown,7
+2026-11-25,45596627622,slice,562,Offer page: offer not shown on any product,1
+2026-11-25,45596627622,slice,562,Home screen image: alt text placeholder or empty,1

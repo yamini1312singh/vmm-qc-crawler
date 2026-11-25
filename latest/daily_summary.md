@@ -1,8 +1,8 @@
 # VMM catalogue QC: 2026-11-25
 
-- Run: 45595059185 (slice); pages checked this run: 552 (33 product pages)
-- Open mistakes across the site (rolling): **14**
-- New this run: 14; fixed and verified: 0; reopened: 0
+- Run: 45596627622 (slice); pages checked this run: 562 (43 product pages)
+- Open mistakes across the site (rolling): **15** (previous report 14)
+- New this run: 1; fixed and verified: 0; reopened: 0
 - Benchmark: not set yet. The first full run sets it.
 
 ## Open mistakes by check
@@ -17,6 +17,7 @@
 | Known typo on page | Product page | Medium | 1 |  |
 | No product description | Product page | Medium | 1 |  |
 | Image alt text malformed (empty field / null) | Product page | Low | 1 |  |
+| Home screen image: alt text placeholder or empty | Home screen | Low | 1 |  |
 
 ## Open mistakes by owner and department
 
@@ -24,3 +25,4 @@
 |---|---|---|
 | Yamini | Campaign / offer pages | 8 |
 | Yamini | kids-and-infants | 6 |
+| Yamini | Home page | 1 |
