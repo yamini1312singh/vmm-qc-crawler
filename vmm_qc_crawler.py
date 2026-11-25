@@ -160,9 +160,14 @@ def check_page(url, html):
         imgs = ld.get("image") or []
         if not imgs or any(i is None for i in imgs):
             issues.append(("Structured data: image URLs are null", f"{len(imgs)} images listed"))
-        nm = clean(ld.get("name", ""))
-        if nm and title and nm.lower() != title.lower():
-            issues.append(("Structured data name differs from page title", f"{nm}  vs  {title}"))
+        # Brand must be visible in the page title (the brand-less name in JSON-LD itself is fine)
+        if brand and title:
+            def norm(s):
+                return re.sub(r"[^a-z0-9]", "", s.lower().replace("&", "and"))
+            if norm(brand) not in norm(title):
+                issues.append(("Brand missing from visible title (generic title)", f"brand '{brand}' | title '{title}'"))
+        elif not brand:
+            issues.append(("No brand in structured data", ""))
     else:
         issues.append(("No Product structured data", ""))
 
