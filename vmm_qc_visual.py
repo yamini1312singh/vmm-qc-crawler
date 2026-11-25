@@ -92,6 +92,7 @@ def main():
     os.makedirs(a.review_dir, exist_ok=True)
     sess = requests.Session(); sess.headers["User-Agent"] = "Mozilla/5.0 (VMM-QC)"
     rows, queue = [], []
+    stats = {"home_images": 0, "plp_pages": 0, "plp_images": 0}
     today = datetime.date.today()
 
     with sync_playwright() as p:
@@ -106,6 +107,7 @@ def main():
                 rows.append((BASE + "/", "Home screen", "Home page did not load in browser", f"{name}: {e!r}"[:150], "product"))
                 pg.close(); continue
             imgs = visible_images(pg, 120 if name == "desktop" else 100)
+            stats["home_images"] += len(imgs)
             r, _ = image_issues(BASE + "/", f"Home screen ({name})", imgs, sess)
             rows += r
             pg.evaluate("document.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e).position; if(c==='fixed'||c==='sticky') e.style.position='static'})")
@@ -136,6 +138,7 @@ def main():
                     imgs = [i for i in visible_images(pg, 100) if "/images/large/" in i["src"] or "tile" in i["src"] or "/dw/image" in i["src"]]
                     if not imgs:
                         continue
+                    stats["plp_pages"] += 1; stats["plp_images"] += len(imgs)
                     r, _ = image_issues(u, "Listing page tiles", imgs, sess, limit_metrics=12)
                     rows += r
                     f = f"{a.review_dir}/plp_{uid(u)}.jpg"
@@ -151,6 +154,8 @@ def main():
         w = csv.writer(fh); w.writerow(["url", "title", "issue_type", "evidence", "scope"]); w.writerows(rows)
     with open(os.path.join(a.review_dir, "image_review_queue.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["page_url", "what", "screenshot_file", "image_url", "page_type"]); w.writerows(queue)
+    import json
+    json.dump(stats, open(os.path.join(a.review_dir, "visual_stats.json"), "w"))
     print(f"{len(rows)} issue rows, {len(queue)} items queued for image reading")
 
 

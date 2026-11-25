@@ -153,6 +153,17 @@ def main(shards_dir, out_dir):
         queue.append(["pdp", u, "PDP main image (random sample)", "", img + ("?sw=900&sh=900" if "?" not in img else ""), ""])
     with open(out / "image_review_queue.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["page_type", "page_url", "what", "screenshot_file", "image_url", "pre_screen_flag"]); w.writerows(queue)
+    vs = {"home_images": 0, "plp_pages": 0, "plp_images": 0}
+    for f in pathlib.Path(shards_dir).rglob("visual_stats.json"):
+        try:
+            for k, v in json.load(open(f)).items():
+                vs[k] = vs.get(k, 0) + v
+        except ValueError:
+            pass
+    no_img = len({r["url"] for r in rows if r["issue_type"] == "Image could not be analysed"})
+    json.dump({"product_pages": len(prints), "product_pages_image_checked": len(prints) - no_img,
+               "listing_pages": len(listing_crawled), "queued_for_reading": len(queue), **vs},
+              open(out / "stats.json", "w"))
     seen_slug = set()
     with open(out / "dimension_queue.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["url", "title", "image_urls"])

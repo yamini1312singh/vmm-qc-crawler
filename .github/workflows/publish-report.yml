@@ -87,10 +87,10 @@ jobs:
           HEAD=""
           if [ -f out/state/baseline.json ] && python3 -c "import json,sys; sys.exit(0 if str(json.load(open('out/state/baseline.json')).get('run_id'))=='${RUN_ID}' else 1)"; then
             TITLE="Benchmark complete: VMM full-site QC baseline - ${DATE}"
-            HEAD="The full-site benchmark has finished. Every later report is compared with these numbers.\n\n"
+            HEAD="yes"
           fi
-          { printf "@yamini1312singh\n\n"; printf "$HEAD"; head -c 20000 out/daily_summary.md; \
-            printf "\n\nTask sheet: https://docs.google.com/spreadsheets/d/1hlErFoo8dlM-56czWfGJ7aWBiixDk1d3qpSVfrJQBeI/edit\n"; } > issue_body.md
+          FLAG=""; [ -n "$HEAD" ] && FLAG="--benchmark"
+          { printf "@yamini1312singh\n\n"; python3 scripts/email_body.py out "https://docs.google.com/spreadsheets/d/1hlErFoo8dlM-56czWfGJ7aWBiixDk1d3qpSVfrJQBeI/edit" $FLAG; } > issue_body.md
           gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file issue_body.md || echo "could not create issue"
 
   notify_failure:
