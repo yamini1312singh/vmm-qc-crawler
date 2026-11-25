@@ -16,7 +16,6 @@
 | Structured data: description is a placeholder | template | 21249 | 100.0 |
 | Structured data: image URLs are null | template | 21249 | 100.0 |
 | Image alt text malformed (empty field / null) | template | 21249 | 100.0 |
-| Structured data name differs from page title | template | 19495 | 91.7 |
 | No MRP label or struck-through MRP (single price shown) | product | 18236 | 85.8 |
 | Manufacturer details missing | product | 10406 | 49.0 |
 | No product description | product | 6216 | 29.3 |
