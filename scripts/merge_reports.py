@@ -15,9 +15,22 @@ underneath is read). Writes into <out_dir>:
   all_issues.csv.gz           the full merged raw output
 Scope is recomputed across all shards; duplicate titles are recomputed globally.
 """
-import csv, collections, gzip, pathlib, sys
+import csv, collections, gzip, pathlib, re, sys
 
 TEMPLATE_SHARE = 0.9
+
+# Clearer names for issues whose crawler label could be misread
+RENAME = {
+    "MRP not shown on PDP": "No MRP label or struck-through MRP (single price shown)",
+    "Net quantity not labelled": "No 'Net Quantity' label (quantity shown as Size/Capacity)",
+}
+# Rules that proved too noisy on the real catalogue; dropped from the report
+DROP = {"Title: word repeated (review)"}
+BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
+
+
+def slug(url):
+    return url.rstrip("/").split("/")[-2]
 
 
 def dept(url):
@@ -36,8 +49,13 @@ def main(shards_dir, out_dir):
     for f in files:
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
-                if r["issue_type"].startswith("Duplicate title across SKUs"):
-                    continue                      # recomputed globally below
+                if r["issue_type"].startswith("Duplicate title across SKUs") or r["issue_type"] in DROP:
+                    continue                      # duplicates recomputed globally below
+                if r["issue_type"].startswith("Title: missing space"):
+                    cleaned = BRAND_TOKENS.sub("", r["title"])
+                    if not re.search(r"[a-z][A-Z][a-z]", cleaned):
+                        continue                  # brand name such as #BeUnstoppable, not a defect
+                r["issue_type"] = RENAME.get(r["issue_type"], r["issue_type"])
                 key = (r["url"], r["issue_type"], r["evidence"])
                 if key in seen:
                     continue
@@ -55,10 +73,15 @@ def main(shards_dir, out_dir):
     for u, t in title_of.items():
         by_title[t].add(u)
     for t, us in by_title.items():
-        if len(us) > 1:
+        slugs = {slug(u) for u in us}
+        if len(slugs) > 1:                          # same slug = colour/size variants of one product (normal)
             for u in us:
-                rows.append({"url": u, "title": t, "issue_type": "Duplicate title across SKUs",
-                             "evidence": f"{len(us)} products share this title"})
+                rows.append({"url": u, "title": t, "issue_type": "Same title on different products",
+                             "evidence": f"{len(us)} pages / {len(slugs)} products share this title"})
+        if re.search(r"delisted|liquidation", t, re.I):
+            for u in us:
+                rows.append({"url": u, "title": t, "issue_type": "Delisted/liquidation placeholder page is live",
+                             "evidence": slug(u)})
 
     n_pages = len(pages)
     pages_by_type = collections.defaultdict(set)
