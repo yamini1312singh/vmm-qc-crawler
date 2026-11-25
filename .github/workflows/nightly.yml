@@ -1,0 +1,64 @@
+name: VMM nightly QC crawl
+
+# Runs Sun-Thu 20:00 UTC = 01:30 IST Mon-Fri, so the report is ready well before 9 am on every weekday.
+# Each night checks one slice of the product pages (default 1 in 5, so the whole catalogue is covered every
+# week) plus every listing, category and offer page. This keeps the run inside the free GitHub
+# allowance of 2,000 minutes a month. Change SLICES in repo Settings > Variables to cover more per night.
+
+on:
+  schedule:
+    - cron: "0 20 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      slice:
+        description: "Slice to run, e.g. 3/5. Use 1/1 for a full benchmark run (about 4.5 hours). Blank = today's slice."
+        default: ""
+      limit:
+        description: "Max product pages (0 = all in the slice)"
+        default: "0"
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Work out today's slice
+        id: slice
+        run: |
+          N="${{ vars.SLICES || '5' }}"
+          if [ -n "${{ github.event.inputs.slice }}" ]; then S="${{ github.event.inputs.slice }}"
+          else
+            WD=$(TZ=Asia/Kolkata date +%u); WK=$(TZ=Asia/Kolkata date +%V)
+            S="$(( (10#$WK * 5 + WD) % N + 1 ))/$N"
+          fi
+          echo "slice=$S" >> "$GITHUB_OUTPUT"; echo "Slice $S"
+
+      - name: Product pages (text and image checks)
+        run: |
+          ARGS="--out vmm_qc_report.csv --workers 6 --delay 0.5 --images --shard ${{ steps.slice.outputs.slice }}"
+          LIMIT="${{ github.event.inputs.limit || '0' }}"
+          if [ "$LIMIT" != "0" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          python vmm_qc_crawler.py $ARGS
+
+      - name: Listing, category and offer pages
+        run: python vmm_qc_listings.py --out listings_report.csv --delay 0.3
+
+      - name: Record the slice
+        run: echo "${{ steps.slice.outputs.slice }}" > slice.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vmm-qc-report-nightly
+          path: |
+            vmm_qc_report.csv
+            listings_report.csv
+            slice.txt
+          if-no-files-found: warn

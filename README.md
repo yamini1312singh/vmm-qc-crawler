@@ -17,7 +17,7 @@ Use `--urls urls.txt` (one product URL per line) if the sitemap is unavailable. 
 ## Run on GitHub
 Actions tab -> "VMM catalogue QC crawl" -> Run workflow. Set `limit` (0 = all, applied per shard) and `delay`. The run is split into 4 parallel shards (each about 5,300 pages, roughly 3 hours at 1 req/s). Each shard attaches its CSV as `vmm-qc-report-1` ... `vmm-qc-report-4`, with an issue-type summary on the run page. Use `--lang hi-in` locally to check the Hindi pages.
 
-The weekly schedule in `.github/workflows/crawl.yml` is commented out. Enable it only after the crawl is approved internally.
+Nightly: `.github/workflows/nightly.yml` runs Sun-Thu 20:00 UTC (01:30 IST Mon-Fri) on one fifth of the product pages plus all listing and offer pages; `publish-report.yml` then builds the report, the owner task list (`config/owners.csv`) and the benchmark on the `crawl-reports` branch.
 
 ## Before a full crawl
 - Get internal sign-off and check robots.txt.

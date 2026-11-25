@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""
+Turn one merged crawl report into: a rolling issue register, owner tasks, a daily summary and a benchmark.
+
+Usage: python scripts/build_tasks.py --report out --prev prev --owners config/owners.csv --run-id 123 --mode slice --out out
+
+Inputs   <report>/all_issues.csv.gz, crawled_urls.txt.gz (written by merge_reports.py)
+         <prev>/state/issues.csv.gz, history.csv, baseline.json (previous run; may not exist)
+Outputs  <out>/state/issues.csv.gz   rolling register of every mistake with first_seen / status / fixed_on
+         <out>/state/history.csv     one row per run and check (the trend)
+         <out>/state/baseline.json   written by the first full run; later runs are compared with it
+         <out>/tasks_by_owner.csv    one row per owner, category and check
+         <out>/open_mistakes.csv.gz  every open mistake with owner and link
+         <out>/daily_summary.md      numbers for the morning report
+
+A mistake is "fixed (verified)" only when its page was crawled today and the mistake was not found again.
+Pages not crawled today keep their previous status (the nightly run covers one slice of the catalogue).
+"""
+import argparse, csv, collections, datetime, gzip, hashlib, json, pathlib, re
+
+# check name -> (journey stage, severity)
+CATALOGUE = {
+    "Title: missing space / odd casing inside word": ("Product page", "Medium"),
+    "Title: repeated word": ("Product page", "Medium"),
+    "Same title on different products": ("Product page", "High"),
+    "Brand missing from visible title (generic title)": ("Product page", "High"),
+    "Pack size in title does not match contents": ("Product page", "High"),
+    "Multi-unit product but title has no 'Pack of'": ("Product page", "High"),
+    "Single product but title says 'Pack of'": ("Product page", "Medium"),
+    "Delisted/liquidation placeholder page is live": ("Product page", "High"),
+    "Manufacturer details missing": ("Product page", "High"),
+    "Country of origin missing": ("Product page", "High"),
+    "No product description": ("Product page", "Medium"),
+    "Duplicate listing": ("Product page", "High"),
+    "Colour in title differs from selected colour": ("Product page", "High"),
+    "Selected colour differs from image colour name": ("Product page", "Medium"),
+    "Image looks pixelated / blurry": ("Product page", "High"),
+    "Image looks cropped on PDP": ("Product page", "High"),
+    "Image looks shabby (poor quality)": ("Product page", "Medium"),
+    "Image alt text malformed (empty field / null)": ("Product page", "Low"),
+    "Known typo on page": ("Product page", "Medium"),
+    "Placeholder / template text visible on page": ("Product page", "Medium"),
+    "PLP: tile with missing name / null text": ("Listing page", "High"),
+    "PLP: product shown without a valid price": ("Listing page", "High"),
+    "PLP: product shown without an image": ("Listing page", "High"),
+    "Banner: same category shown twice": ("Home / banners", "Medium"),
+    "Offer page: no products shown": ("Offers", "High"),
+    "Offer page: offer not shown on any product": ("Offers", "High"),
+}
+SEV_ORDER = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+STATE_FIELDS = ["issue_id", "url", "title", "issue_type", "evidence", "department", "category", "owner",
+                "first_seen", "last_seen", "status", "fixed_on"]
+
+
+def parse(url):
+    p = [x for x in url.split("/") if x][2:]            # drop scheme and host
+    if not p:
+        return "Home page", ""
+    if p[0] != "en-in":
+        return "Other", ""
+    p = p[1:]
+    if len(p) <= 1:
+        return "Campaign / offer pages", (p[0] if p else "")
+    return p[0], (p[1] if len(p) > 2 else "")
+
+
+def load_owners(path):
+    rules = []
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                rules.append((r["department"].strip().lower(), r["category"].strip().lower(), r["owner"].strip()))
+    except FileNotFoundError:
+        pass
+    rules.sort(key=lambda x: (x[0] == "*", x[1] == "*"))         # most specific first
+    def owner_of(dept, cat):
+        for d, c, o in rules:
+            if d in ("*", dept.lower()) and c in ("*", cat.lower()):
+                return o
+        return "Unassigned"
+    return owner_of
+
+
+def read_gz_csv(path):
+    if not pathlib.Path(path).exists():
+        return []
+    with gzip.open(path, "rt", newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", required=True)
+    ap.add_argument("--prev", required=True)
+    ap.add_argument("--owners", default="config/owners.csv")
+    ap.add_argument("--run-id", default="")
+    ap.add_argument("--mode", default="slice")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    out = pathlib.Path(a.out); (out / "state").mkdir(parents=True, exist_ok=True)
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30))).date().isoformat()
+    owner_of = load_owners(a.owners)
+
+    issues = read_gz_csv(pathlib.Path(a.report) / "all_issues.csv.gz")
+    crawled_path = pathlib.Path(a.report) / "crawled_urls.txt.gz"
+    crawled = set(gzip.open(crawled_path, "rt", encoding="utf-8").read().split("\n")) if crawled_path.exists() else set()
+    crawled.discard("")
+    n_product_pages = len([u for u in crawled if u.endswith(".html")])
+    mode = "full" if n_product_pages > 15000 else "slice"   # a run covering most of the site sets the benchmark
+
+    # ---- previous register
+    prev = {r["issue_id"]: r for r in read_gz_csv(pathlib.Path(a.prev) / "state" / "issues.csv.gz")}
+    prev_total = sum(1 for r in prev.values() if r["status"] == "Open")
+    state = {k: dict(v) for k, v in prev.items()}
+
+    detected = {}
+    for r in issues:
+        if r["issue_type"] not in CATALOGUE:
+            continue
+        key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
+            else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
+        detected.setdefault(key, r)
+    new_ct = fixed_ct = reopened = 0
+    for key, r in detected.items():
+        dept, cat = parse(r["url"])
+        if key in state:
+            s = state[key]
+            if s["status"] == "Fixed (verified)":
+                s["status"], s["fixed_on"] = "Open", ""; reopened += 1
+            s["last_seen"] = today; s["title"] = r["title"] or s["title"]; s["evidence"] = r["evidence"]
+        else:
+            state[key] = {"issue_id": key, "url": r["url"], "title": r["title"], "issue_type": r["issue_type"],
+                          "evidence": r["evidence"], "department": dept, "category": cat,
+                          "owner": owner_of(dept, cat), "first_seen": today, "last_seen": today,
+                          "status": "Open", "fixed_on": ""}
+            new_ct += 1
+    for key, s in state.items():
+        if key in detected or s["status"] != "Open":
+            continue
+        if s["url"] in crawled:             # page was checked today and the mistake is gone
+            s["status"], s["fixed_on"] = "Fixed (verified)", today; fixed_ct += 1
+    rows = list(state.values())
+    with gzip.open(out / "state" / "issues.csv.gz", "wt", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=STATE_FIELDS); w.writeheader(); w.writerows(rows)
+
+    # ---- tasks by owner / category / check
+    open_rows = [r for r in rows if r["status"] == "Open"]
+    groups = collections.defaultdict(list)
+    for r in open_rows:
+        groups[(r["owner"], r["department"], r["category"], r["issue_type"])].append(r)
+    tasks = []
+    for (o, d, c, t), rs in groups.items():
+        stage, sev = CATALOGUE[t]
+        tasks.append({"owner": o, "department": d, "category": c, "check": t, "stage": stage, "severity": sev,
+                      "open_mistakes": len(rs), "new_today": sum(1 for r in rs if r["first_seen"] == today),
+                      "oldest_found": min(r["first_seen"] for r in rs),
+                      "example_1": rs[0]["url"], "example_2": rs[1]["url"] if len(rs) > 1 else "",
+                      "example_3": rs[2]["url"] if len(rs) > 2 else ""})
+    tasks.sort(key=lambda x: (x["owner"], SEV_ORDER[x["severity"]], -x["open_mistakes"]))
+    with open(out / "tasks_by_owner.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(tasks[0].keys()) if tasks else ["owner"]); w.writeheader(); w.writerows(tasks)
+    with gzip.open(out / "open_mistakes.csv.gz", "wt", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["owner", "department", "category", "issue_type", "severity", "title", "url", "evidence", "first_seen"])
+        w.writeheader()
+        for r in sorted(open_rows, key=lambda r: (r["owner"], SEV_ORDER[CATALOGUE[r["issue_type"]][1]], r["department"], r["issue_type"])):
+            w.writerow({"owner": r["owner"], "department": r["department"], "category": r["category"], "issue_type": r["issue_type"],
+                        "severity": CATALOGUE[r["issue_type"]][1], "title": r["title"], "url": r["url"], "evidence": r["evidence"], "first_seen": r["first_seen"]})
+
+    # ---- history + benchmark
+    per_type = collections.Counter(r["issue_type"] for r in open_rows)
+    hist_path = pathlib.Path(a.prev) / "state" / "history.csv"
+    hist = list(csv.DictReader(open(hist_path, encoding="utf-8"))) if hist_path.exists() else []
+    for t, n in per_type.items():
+        hist.append({"date": today, "run_id": a.run_id, "mode": mode, "pages_crawled": len(crawled), "issue_type": t, "open_mistakes": n})
+    with open(out / "state" / "history.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["date", "run_id", "mode", "pages_crawled", "issue_type", "open_mistakes"]); w.writeheader(); w.writerows(hist)
+    base_path = pathlib.Path(a.prev) / "state" / "baseline.json"
+    baseline = json.load(open(base_path)) if base_path.exists() else None
+    if mode == "full" and baseline is None:
+        baseline = {"date": today, "run_id": a.run_id, "pages_crawled": len(crawled), "total_open": len(open_rows), "by_check": dict(per_type)}
+        json.dump(baseline, open(out / "state" / "baseline.json", "w"), indent=1)
+    elif baseline:
+        json.dump(baseline, open(out / "state" / "baseline.json", "w"), indent=1)
+
+    prev_total = sum(1 for r in prev.values() if r["status"] == "Open")
+    lines = [f"# VMM catalogue QC: {today}", "",
+             f"- Run: {a.run_id} ({mode}); pages checked this run: {len(crawled)} ({n_product_pages} product pages)",
+             f"- Open mistakes across the site (rolling): **{len(open_rows)}**" + (f" (previous report {prev_total})" if prev else ""),
+             f"- New this run: {new_ct}; fixed and verified: {fixed_ct}; reopened: {reopened}"]
+    if baseline:
+        lines.append(f"- Benchmark ({baseline['date']}, full run of {baseline['pages_crawled']} pages): {baseline['total_open']} open mistakes; change since benchmark: {len(open_rows) - baseline['total_open']:+d}")
+    else:
+        lines.append("- Benchmark: not set yet. The first full run sets it.")
+    lines += ["", "## Open mistakes by check", "", "| Check | Stage | Severity | Open | Benchmark |", "|---|---|---|---|---|"]
+    for t, n in sorted(per_type.items(), key=lambda x: (SEV_ORDER[CATALOGUE[x[0]][1]], -x[1])):
+        b = baseline["by_check"].get(t, 0) if baseline else ""
+        lines.append(f"| {t} | {CATALOGUE[t][0]} | {CATALOGUE[t][1]} | {n} | {b} |")
+    lines += ["", "## Open mistakes by owner and department", "", "| Owner | Department | Open |", "|---|---|---|"]
+    od = collections.Counter((r["owner"], r["department"]) for r in open_rows)
+    for (o, d), n in sorted(od.items(), key=lambda x: (x[0][0], -x[1])):
+        lines.append(f"| {o} | {d} | {n} |")
+    open(out / "daily_summary.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("\n".join(lines[:8]))
+
+
+if __name__ == "__main__":
+    main()

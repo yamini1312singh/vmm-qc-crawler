@@ -50,7 +50,7 @@ def main(shards_dir, out_dir):
     if not files:
         sys.exit(f"No vmm_qc_report.csv found under {shards_dir}")
 
-    rows, seen, prints = [], set(), {}
+    rows, seen, prints, listing_crawled = [], set(), {}, set()
     for f in files:
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
@@ -95,20 +95,18 @@ def main(shards_dir, out_dir):
                              "evidence": slug(u)})
 
     # Duplicate listings: different products (different URL slug) with the same primary image file,
-    # or the same title + colour + size. Colour/size variants of one product share a slug and are ignored.
+    # Colour/size variants of one product share a slug and are ignored.
     groups = collections.defaultdict(set)
     for u, p in prints.items():
         if p.get("img"):
             groups[("img", p["img"], p.get("title", ""))].add(u)
-        if p.get("title"):
-            groups[("tcs", p["title"], p.get("colour", ""), p.get("size", ""))].add(u)
     dup_pages = {}
     for key, us in groups.items():
         slugs = {slug(u) for u in us}
         if len(slugs) > 1:
             for u in us:
                 others = sorted(slugs - {slug(u)})
-                dup_pages.setdefault(u, f"same {'image' if key[0]=='img' else 'title, colour and size'} as: {', '.join(others[:3])}")
+                dup_pages.setdefault(u, f"same main image and title as: {', '.join(others[:3])}")
     for u, ev in dup_pages.items():
         rows.append({"url": u, "title": title_of.get(u, ""), "issue_type": "Duplicate listing", "evidence": ev})
 
@@ -116,7 +114,12 @@ def main(shards_dir, out_dir):
     for f in sorted(pathlib.Path(shards_dir).rglob("listings_report.csv")):
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
+                if r["issue_type"] == "_crawled":
+                    listing_crawled.add(r["url"])
+                    continue
                 rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+    with gzip.open(out / "crawled_urls.txt.gz", "wt", encoding="utf-8") as fh:
+        fh.write("\n".join(sorted(set(prints) | listing_crawled)))
 
     pages = {r["url"] for r in rows}
     n_pages = len([u for u in pages if re.search(r"\.html$", u)]) or len(pages)

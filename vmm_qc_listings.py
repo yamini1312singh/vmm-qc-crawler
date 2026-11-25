@@ -153,6 +153,7 @@ def main():
         soup = BeautifulSoup(html, "lxml")
         for tag in soup(["script", "style", "noscript"]):
             tag.decompose()
+        rows.append((u, "", "_crawled", ""))          # lets the report know this page was checked today
         rows += tile_checks(u, soup) + banner_checks(u, soup) + offer_page_checks(u, soup)
         if k % 50 == 0:
             print(f"{k}/{len(urls)} listing pages", file=sys.stderr)

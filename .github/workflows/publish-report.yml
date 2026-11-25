@@ -7,7 +7,7 @@ name: Publish crawl report
 
 on:
   workflow_run:
-    workflows: ["VMM catalogue QC crawl"]
+    workflows: ["VMM catalogue QC crawl", "VMM nightly QC crawl"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -42,6 +42,19 @@ jobs:
       - name: Merge reports
         run: python scripts/merge_reports.py shards out
 
+      - name: Fetch previous state
+        run: |
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" crawl-reports >/dev/null 2>&1; then
+            git clone --quiet --branch crawl-reports --single-branch --depth 1 "$REMOTE" prev
+          else
+            mkdir prev
+          fi
+
+      - name: Build task list, benchmark and history
+        run: |
+          python scripts/build_tasks.py --report out --prev prev --owners config/owners.csv --run-id "$RUN_ID" --mode auto --out out
+
       - name: Publish to crawl-reports branch
         run: |
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -51,9 +64,11 @@ jobs:
             mkdir pub && git -C pub init -q -b crawl-reports && git -C pub remote add origin "$REMOTE"
           fi
           rm -rf pub/latest "pub/run-${RUN_ID}"
-          mkdir -p pub/latest "pub/run-${RUN_ID}"
+          mkdir -p pub/latest "pub/run-${RUN_ID}" pub/state
           cp out/* pub/latest/
           cp out/* "pub/run-${RUN_ID}/"
+          cp -f out/state/* pub/state/ 2>/dev/null || true
+          ls -d pub/run-* 2>/dev/null | sort | head -n -7 | xargs -r rm -rf   # keep the last 7 run folders
           cd pub
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"

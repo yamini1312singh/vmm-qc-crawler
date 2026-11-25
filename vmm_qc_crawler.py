@@ -320,6 +320,7 @@ def main():
     ap.add_argument("--shard", default="1/1", help="i/n: crawl every n-th URL starting at i (to split a full run)")
     ap.add_argument("--lang", default="en-in", help="en-in, hi-in, or '' for all languages")
     ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--workers", type=int, default=1, help="pages fetched in parallel (request rate ~ workers / (delay + page time))")
     ap.add_argument("--images", action="store_true", help="also download and analyse the primary image of each page")
     a = ap.parse_args()
 
@@ -333,33 +334,33 @@ def main():
 
     titles = collections.defaultdict(list)
     buf = []
-    class Buf:                      # collect rows so issues can be tagged by scope at the end
-        def writerow(self, r): buf.append(r)
-        def writerows(self, rs): buf.extend(rs)
-    if True:
-        w = Buf()
-        for n, u in enumerate(urls, 1):
-            html = get(u)
-            if not html:
-                w.writerow([u, "", "Page not fetchable", ""])
-                continue
-            try:
-                title, rows = check_page(u, html, images=a.images)
-            except Exception as e:           # one bad page must not stop the run
-                w.writerow([u, "", "Checker error", repr(e)])
-                continue
-            titles[title].append(u)
-            w.writerows(rows)
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(u):
+        html = get(u)
+        time.sleep(a.delay)                  # each worker pauses after every page
+        if not html:
+            return u, "", [(u, "", "Page not fetchable", "")]
+        try:
+            title, rows = check_page(u, html, images=a.images)
+            return u, title, rows
+        except Exception as e:               # one bad page must not stop the run
+            return u, "", [(u, "", "Checker error", repr(e))]
+
+    with ThreadPoolExecutor(max(1, a.workers)) as ex:
+        for n, (u, title, rows) in enumerate(ex.map(one, urls), 1):
+            if title:
+                titles[title].append(u)
+            buf.extend(rows)
             if n % 50 == 0:
-                print(f"{n}/{len(urls)} pages", file=sys.stderr)
+                print(f"{n}/{len(urls)} pages", file=sys.stderr, flush=True)
             if n % 500 == 0:                      # checkpoint so an interrupted run keeps its work
                 with open(a.out + ".partial", "w", newline="", encoding="utf-8") as pf:
                     csv.writer(pf).writerows([["url", "title", "issue_type", "evidence"]] + buf)
-            time.sleep(a.delay)
-        for t, us in titles.items():           # duplicate titles across different SKUs
-            if t and len(us) > 1:
-                for u in us:
-                    w.writerow([u, t, "Duplicate title across SKUs", f"{len(us)} products share this title"])
+    for t, us in titles.items():               # duplicate titles across different SKUs
+        if t and len(us) > 1:
+            for u in us:
+                buf.append((u, t, "Duplicate title across SKUs", f"{len(us)} products share this title"))
     pages = {r[0] for r in buf}
     per_type = collections.defaultdict(set)
     for r in buf:
