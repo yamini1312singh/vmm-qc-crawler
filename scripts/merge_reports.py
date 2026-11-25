@@ -50,10 +50,16 @@ def main(shards_dir, out_dir):
     if not files:
         sys.exit(f"No vmm_qc_report.csv found under {shards_dir}")
 
-    rows, seen, prints, listing_crawled = [], set(), {}, set()
+    rows, seen, prints, listing_crawled, gallery = [], set(), {}, set(), {}
     for f in files:
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
+                if r["issue_type"] == "_gallery":
+                    try:
+                        gallery[r["url"]] = (r["title"], json.loads(r["evidence"]))
+                    except ValueError:
+                        pass
+                    continue
                 if r["issue_type"] == "_fingerprint":
                     try:
                         prints[r["url"]] = json.loads(r["evidence"])
@@ -118,6 +124,13 @@ def main(shards_dir, out_dir):
                     listing_crawled.add(r["url"])
                     continue
                 rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+    seen_slug = set()
+    with open(out / "dimension_queue.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["url", "title", "image_urls"])
+        for u, (t, imgs) in sorted(gallery.items()):
+            slug = u.rsplit("/", 2)[-2]
+            if imgs and slug not in seen_slug:      # one entry per product, not per colour/size
+                seen_slug.add(slug); w.writerow([u, t, " ".join(imgs)])
     with gzip.open(out / "crawled_urls.txt.gz", "wt", encoding="utf-8") as fh:
         fh.write("\n".join(sorted(set(prints) | listing_crawled)))
 

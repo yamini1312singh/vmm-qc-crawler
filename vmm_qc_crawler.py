@@ -309,6 +309,15 @@ def check_page(url, html, images=False):
     issues.append(("_fingerprint", json.dumps({"img": img_id.group(1) if img_id else "", "colour": selected_colour,
                                                "size": sel_size, "title": title.lower()})))
 
+    # Gallery images of household pages, queued for the daily image-reading step (C45, dimensions shown)
+    if any(d in url for d in ("/home-and-kitchen/", "/household-care/")):
+        gal = []
+        for im in soup.select(".carousel img"):
+            src = (im.get("src") or "").split("?")[0]
+            if "/images/large/" in src and src not in gal:
+                gal.append(src + "?sw=900&sh=900")
+        issues.append(("_gallery", json.dumps(gal[:10])))
+
     return title, [(url, title, tag, ev) for tag, ev in issues]
 
 
