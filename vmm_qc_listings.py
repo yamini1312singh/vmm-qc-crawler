@@ -116,6 +116,25 @@ def banner_checks(url, soup):
     return rows
 
 
+OFFER_URL = re.compile(r"deal|offer|sale|special|festive|buy-|flat|upto|discount|lowest-price", re.I)
+
+
+def offer_page_checks(url, soup):
+    """Empty offer results: an offer page with no products, or one whose named price offer is not shown on any tile."""
+    if not OFFER_URL.search(url.replace(BASE, "")):
+        return []
+    tiles = soup.select(".product-tile")
+    hd = soup.find(["h1", "h2"])
+    heading = hd.get_text(" ", strip=True) if hd else url
+    if not tiles:
+        return [(url, heading, "Offer page: no products shown", "0 product tiles")]
+    promos = [t for t in tiles if (t.select_one(".product-tile-promo-messages") or t).select_one(".product-tile-promo-messages") and
+              t.select_one(".product-tile-promo-messages").get_text(strip=True)]
+    if re.search(r"rs\.?\s*\d+|₹\s*\d+", heading + " " + url, re.I) and not promos:
+        return [(url, heading, "Offer page: offer not shown on any product", f"{len(tiles)} tiles, none carries the offer line")]
+    return []
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="listings_report.csv")
@@ -134,7 +153,7 @@ def main():
         soup = BeautifulSoup(html, "lxml")
         for tag in soup(["script", "style", "noscript"]):
             tag.decompose()
-        rows += tile_checks(u, soup) + banner_checks(u, soup)
+        rows += tile_checks(u, soup) + banner_checks(u, soup) + offer_page_checks(u, soup)
         if k % 50 == 0:
             print(f"{k}/{len(urls)} listing pages", file=sys.stderr)
         time.sleep(a.delay)
