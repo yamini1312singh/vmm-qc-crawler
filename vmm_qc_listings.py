@@ -101,6 +101,11 @@ def banner_checks(url, soup):
                 continue                      # parent and child category (Food / Processed Foods) is normal
             if len([x for x in p1.split("/") if x]) <= 2 or len([x for x in p2.split("/") if x]) <= 2:
                 continue                      # a top-level department tile next to its own sub-categories
+            seg = lambda p: [x for x in p.split("/") if x][1:2]
+            if seg(p1) != seg(p2):
+                continue                      # same label in different departments (Women's vs Men's Footwear) is normal
+            if re.search(r"\d", l1 + l2):
+                continue                      # age bands such as 2-8 Years and 8-16 Years are different categories
             n1, n2 = norm_label(l1), norm_label(l2)
             same_dest = h1.rstrip("/") == h2.rstrip("/") and l1 != l2
             same_cat = n1 and n2 and (n1 == n2 or n1 <= n2 or n2 <= n1) and h1 != h2 and abs(len(n1) - len(n2)) <= 1
