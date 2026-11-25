@@ -27,7 +27,7 @@ The weekly schedule in `.github/workflows/crawl.yml` is commented out. Enable it
 
 ## Checks (see `title_checks` and `check_page`)
 Title: extra spaces, missing space inside a word, HTML entities, repeated words, non-standard units, glued number-words (3JAR), stray caps/full stops, mixed possessives, known typos, length, duplicates across SKUs.
-Page: placeholder text, known typos, MRP / net quantity / manufacturer / country of origin / description missing, rating with 0 reviews, malformed image alt text, title colour vs image alt, duplicated breadcrumbs.
+Page: placeholder text, known typos, manufacturer / country of origin (checked on the page and on the first variants) and description missing, pack-of wording vs contents, title colour vs selected colour vs image colour, image pixelated/cropped/shabby (pre-screen), duplicate listings. Listing pages (vmm_qc_listings.py): null or unavailable products, same category shown twice in banners. MRP, net-quantity and 0-review checks were removed.
 
 ## Next steps
 1. Run on 500 SKUs per category to set the baseline error rate.

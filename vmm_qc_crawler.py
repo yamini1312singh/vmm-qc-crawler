@@ -17,6 +17,7 @@ Selectors are deliberately text-based because the page markup was not inspected;
 tune them against a few real pages first.
 """
 import argparse, csv, json, re, sys, time, collections
+import html as htmllib
 import requests
 from bs4 import BeautifulSoup
 
@@ -65,6 +66,110 @@ def sitemap_urls(limit=None, lang="en-in"):
     return urls[:limit] if limit else urls
 
 
+COLOUR_FAMILY = {
+    "black": "black", "charcoal": "grey", "grey": "grey", "gray": "grey", "silver": "grey", "white": "white",
+    "off white": "white", "cream": "beige", "ivory": "beige", "beige": "beige", "tan": "brown", "khaki": "beige",
+    "nude": "beige", "brown": "brown", "coffee": "brown", "maroon": "red", "wine": "red", "red": "red",
+    "rust": "orange", "orange": "orange", "peach": "peach", "coral": "pink", "pink": "pink", "fuchsia": "pink",
+    "magenta": "pink", "rose": "pink", "purple": "purple", "lilac": "purple", "lavender": "purple", "violet": "purple",
+    "mauve": "purple", "yellow": "yellow", "mustard": "yellow", "gold": "yellow", "green": "green", "olive": "green",
+    "mint": "green", "sage": "green", "lime": "green", "teal": "teal", "aqua": "teal", "turquoise": "teal",
+    "blue": "blue", "navy": "blue", "sky": "blue", "indigo": "blue", "multi": "multi", "multicolor": "multi",
+}
+COMPATIBLE = [{"white", "beige"}, {"beige", "brown"}, {"pink", "red"}, {"pink", "purple"}, {"pink", "peach"},
+              {"orange", "peach"}, {"grey", "black"}, {"grey", "white"}, {"blue", "teal"}, {"green", "teal"},
+              {"orange", "red"}, {"orange", "brown"}, {"yellow", "orange"}, {"yellow", "beige"}, {"peach", "beige"},
+              {"blue", "purple"}, {"red", "brown"}, {"grey", "blue"}, {"grey", "beige"}, {"green", "grey"}]
+
+
+def colour_families(text):
+    """Colour families named in a piece of text (longest names first, so 'Off White' beats 'White')."""
+    found, t = [], " " + re.sub(r"[^a-z ]", " ", (text or "").lower()) + " "
+    for name in sorted(COLOUR_FAMILY, key=len, reverse=True):
+        if f" {name} " in t or f" {name}s " in t:
+            found.append(COLOUR_FAMILY[name])
+            t = t.replace(f" {name} ", " ")
+    return set(found)
+
+
+def colours_disagree(a, b):
+    """True when two non-empty sets of colour families have nothing in common or in compatible shades."""
+    if not a or not b or "multi" in a or "multi" in b:
+        return False
+    if a & b:
+        return False
+    return not any({x, y} in COMPATIBLE for x in a for y in b)
+
+
+def variant_jsons(soup, cap=3):
+    """The specification table is loaded per variant (Product-Variation); fetch a few variants."""
+    urls, out = [], []
+    for b in soup.select("[data-attr-value][data-url]"):
+        u = htmllib.unescape(b.get("data-url", ""))
+        if "Product-Variation" in u and u not in urls:
+            urls.append(u)
+    for u in urls[:cap]:
+        try:
+            r = requests.get(u, headers={**HEADERS, "X-Requested-With": "XMLHttpRequest"}, timeout=30)
+            if r.status_code == 200:
+                out.append(r.json())
+        except (requests.RequestException, ValueError):
+            pass
+    return out
+
+
+def label_values(obj, acc=None):
+    """Collect every {label, value} pair in a variant JSON document."""
+    acc = {} if acc is None else acc
+    if isinstance(obj, dict):
+        if "label" in obj and "value" in obj and isinstance(obj["label"], str):
+            acc.setdefault(obj["label"].strip().rstrip(":").lower(), str(obj["value"]))
+        for v in obj.values():
+            label_values(v, acc)
+    elif isinstance(obj, list):
+        for v in obj:
+            label_values(v, acc)
+    return acc
+
+
+def page_specs(soup, variants):
+    specs = {}
+    for td in soup.select("td.value"):
+        lab = td.find_previous_sibling("td")
+        if lab:
+            specs.setdefault(clean(lab.get_text()).rstrip(":").lower(), clean(td.get_text()))
+    for v in variants:
+        for k, val in label_values(v).items():
+            specs.setdefault(k, val)
+    return specs
+
+
+def title_pack_size(title):
+    m = re.search(r"\b(?:pack|set|combo)\s+of\s+(\d+)\b|\((\d+)\s*(?:pcs?|pieces)\.?\)|\b(\d+)\s*(?:pcs?|pieces)\b", title, re.I)
+    if m:
+        return int(next(g for g in m.groups() if g))
+    if re.search(r"\b(combo|pack of|set of)\b", title, re.I):
+        return 0            # a pack/set wording without a number
+    return None
+
+
+def pack_checks(title, specs):
+    """Pack wording in the title must agree with the number of units actually sold."""
+    out = []
+    raw = specs.get("sales package content", "") or ""
+    units = int(raw) if raw.strip().isdigit() else None
+    if units is None and (specs.get("no. of units") or "").strip().isdigit():
+        units = int(specs["no. of units"])
+    claim = title_pack_size(title)
+    if claim and claim > 1 and units is not None and units != claim:
+        out.append(("Pack size in title does not match contents", f"title says {claim}, specifications say {units}"))
+    if claim in (None, 0) and units and units > 1 and (specs.get("sales package content") or "").strip().isdigit():
+        out.append(("Multi-unit product but title has no 'Pack of'", f"{units} units in the pack, title '{title}'"))
+    if (claim == 1 or (claim == 0 and units == 1)) or re.search(r"pack of 1\b", title, re.I):
+        out.append(("Single product but title says 'Pack of'", f"title '{title}', {units or 1} unit"))
+    return out
+
+
 def title_checks(title):
     issues = []
     if title != title.strip() or "  " in title:
@@ -106,8 +211,14 @@ def clean(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
 
-def check_page(url, html):
+def check_page(url, html, images=False):
     soup = BeautifulSoup(html, "lxml")
+    selected = soup.select_one(".color-attribute.selected[data-attr-value]")
+    selected_colour = selected.get("data-attr-value") if selected else ""
+    og_img = (soup.find("meta", property="og:image") or {}).get("content", "")
+    sel_size = soup.select_one(".size-attribute.selected[data-attr-value]")
+    sel_size = sel_size.get("data-attr-value") if sel_size else ""
+    raw_soup = soup
 
     # Structured data first (scripts are removed afterwards so JS never counts as page text)
     ld = {}
@@ -138,18 +249,20 @@ def check_page(url, html):
             issues.append(("Known typo on page", typo))
 
     # Mandatory fields (Legal Metrology + PDP basics); text-based, so confirm on a few pages
-    # MRP label intentionally not checked: a single price with no discount is expected behaviour
-    if not re.search(r"Net (Quantity|Qty|Weight|Wt)|Net Content", text, re.I):
-        issues.append(("Net quantity not labelled", ""))
-    if not re.search(r"Manufacturer", text, re.I):
+    # Mandatory fields. The specification table is loaded per variant, so a field only counts as missing
+    # when it is absent from the page AND from the first few variants.
+    variants = variant_jsons(raw_soup) if not re.search(r"Manufacturer details", text) or not re.search(r"Country of origin", text) else []
+    specs = page_specs(soup, variants)
+    vtext = " ".join(specs)
+    if not re.search(r"Manufacturer", text + " " + vtext, re.I):
         issues.append(("Manufacturer details missing", ""))
-    if not re.search(r"Country of origin", text, re.I):
+    if not re.search(r"Country of origin", text + " " + vtext, re.I):
         issues.append(("Country of origin missing", ""))
     desc = soup.select_one("[class*=description], #description, .product-description")
-    if not desc or len(clean(desc.get_text())) < 40:
+    vdesc = any(len(clean(BeautifulSoup((v.get("product") or {}).get("longDescription") or "", "lxml").get_text())) >= 40 for v in variants)
+    if (not desc or len(clean(desc.get_text())) < 40) and not vdesc:
         issues.append(("No product description", ""))
-    if re.search(r"\b0 Reviews?\b", text) and soup.select("[class*=star]"):
-        issues.append(("Star rating shown with 0 reviews", ""))
+    issues.extend(pack_checks(title, specs))
 
     # Structured data (SEO / rich results)
     if ld:
@@ -178,13 +291,34 @@ def check_page(url, html):
     if any(a.strip() == "Banner-1" for a in alts):
         issues.append(("Placeholder alt text 'Banner-1'", ""))
 
-    # Title colour vs images/swatches (brand names such as 'Pink Almirah' are ignored)
+    # Colour: title vs selected swatch vs colour named in the main image's alt text
     t = title.replace(brand, "") if brand else title
-    t_colours = [c for c in COLOUR_WORDS if re.search(rf"\b{c}\b", t)]
-    if t_colours:
-        main = max(t_colours, key=len)
-        if main.lower() not in " ".join(alts).lower():
-            issues.append(("Title colour not found in image alt/swatch", f"title colour '{main}'"))
+    t_fam = colour_families(t)
+    s_fam = colour_families(selected_colour)
+    a_fam = colour_families(next((x for x in alts if re.search(r", large", x)), ""))
+    if colours_disagree(t_fam, s_fam):
+        issues.append(("Colour in title differs from selected colour", f"title '{', '.join(sorted(t_fam))}' vs selected swatch '{selected_colour}'"))
+    elif colours_disagree(s_fam, a_fam):
+        issues.append(("Selected colour differs from image colour name", f"swatch '{selected_colour}' vs image '{', '.join(sorted(a_fam))}'"))
+
+    # Primary image quality (pre-screen; flagged items need a human look)
+    if images and og_img:
+        try:
+            import qc_images
+            im = qc_images.load(og_img)
+            if im is not None:
+                m = qc_images.metrics(im)
+                apparel = any(d in url for d in ("/women/", "/mens-fashion/", "/kids-and-infants/"))
+                if apparel:
+                    m["touching"] = []          # model shots are cropped on purpose; only the square check applies
+                issues.extend(qc_images.verdicts(m))
+        except Exception as e:                  # image trouble must not hide the text checks
+            issues.append(("Image could not be analysed", repr(e)[:80]))
+
+    # Fingerprint for the duplicate-listing check (merged across the whole crawl, then dropped)
+    img_id = re.search(r"/(dw[0-9a-f]{8})/images/", og_img or "")
+    issues.append(("_fingerprint", json.dumps({"img": img_id.group(1) if img_id else "", "colour": selected_colour,
+                                               "size": sel_size, "title": title.lower()})))
 
     return title, [(url, title, tag, ev) for tag, ev in issues]
 
@@ -197,6 +331,7 @@ def main():
     ap.add_argument("--shard", default="1/1", help="i/n: crawl every n-th URL starting at i (to split a full run)")
     ap.add_argument("--lang", default="en-in", help="en-in, hi-in, or '' for all languages")
     ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--images", action="store_true", help="also download and analyse the primary image of each page")
     a = ap.parse_args()
 
     urls = [l.strip() for l in open(a.urls) if l.strip()] if a.urls else sitemap_urls(None, a.lang)
@@ -220,7 +355,7 @@ def main():
                 w.writerow([u, "", "Page not fetchable", ""])
                 continue
             try:
-                title, rows = check_page(u, html)
+                title, rows = check_page(u, html, images=a.images)
             except Exception as e:           # one bad page must not stop the run
                 w.writerow([u, "", "Checker error", repr(e)])
                 continue

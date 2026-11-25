@@ -15,18 +15,18 @@ underneath is read). Writes into <out_dir>:
   all_issues.csv.gz           the full merged raw output
 Scope is recomputed across all shards; duplicate titles are recomputed globally.
 """
-import csv, collections, gzip, pathlib, re, sys
+import csv, collections, gzip, json, pathlib, re, sys
 
 TEMPLATE_SHARE = 0.9
 
 # Clearer names for issues whose crawler label could be misread
-RENAME = {
-    "MRP not shown on PDP": "No MRP label or struck-through MRP (single price shown)",
-    "Net quantity not labelled": "No 'Net Quantity' label (quantity shown as Size/Capacity)",
-}
+RENAME = {}
 # Rules that proved too noisy on the real catalogue; dropped from the report
 DROP = {"Title: word repeated (review)", "Structured data name differs from page title",
-        "MRP not shown on PDP", "No MRP label or struck-through MRP (single price shown)"}  # single price without discount is expected
+        # single price without discount is expected; net-quantity label and 0-review stars are not checked
+        "MRP not shown on PDP", "No MRP label or struck-through MRP (single price shown)",
+        "Net quantity not labelled", "No 'Net Quantity' label (quantity shown as Size/Capacity)",
+        "Star rating shown with 0 reviews", "Title colour not found in image alt/swatch"}
 BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
 
 
@@ -46,10 +46,16 @@ def main(shards_dir, out_dir):
     if not files:
         sys.exit(f"No vmm_qc_report.csv found under {shards_dir}")
 
-    rows, seen = [], set()
+    rows, seen, prints = [], set(), {}
     for f in files:
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
+                if r["issue_type"] == "_fingerprint":
+                    try:
+                        prints[r["url"]] = json.loads(r["evidence"])
+                    except ValueError:
+                        pass
+                    continue
                 if r["issue_type"].startswith("Duplicate title across SKUs") or r["issue_type"] in DROP:
                     continue                      # duplicates recomputed globally below
                 if r["issue_type"].startswith("Title: missing space"):
@@ -84,7 +90,32 @@ def main(shards_dir, out_dir):
                 rows.append({"url": u, "title": t, "issue_type": "Delisted/liquidation placeholder page is live",
                              "evidence": slug(u)})
 
-    n_pages = len(pages)
+    # Duplicate listings: different products (different URL slug) with the same primary image file,
+    # or the same title + colour + size. Colour/size variants of one product share a slug and are ignored.
+    groups = collections.defaultdict(set)
+    for u, p in prints.items():
+        if p.get("img"):
+            groups[("img", p["img"], p.get("title", ""))].add(u)
+        if p.get("title"):
+            groups[("tcs", p["title"], p.get("colour", ""), p.get("size", ""))].add(u)
+    dup_pages = {}
+    for key, us in groups.items():
+        slugs = {slug(u) for u in us}
+        if len(slugs) > 1:
+            for u in us:
+                others = sorted(slugs - {slug(u)})
+                dup_pages.setdefault(u, f"same {'image' if key[0]=='img' else 'title, colour and size'} as: {', '.join(others[:3])}")
+    for u, ev in dup_pages.items():
+        rows.append({"url": u, "title": title_of.get(u, ""), "issue_type": "Duplicate listing", "evidence": ev})
+
+    # Listing-page / banner rows from vmm_qc_listings.py (any listings_report.csv under the shards dir)
+    for f in sorted(pathlib.Path(shards_dir).rglob("listings_report.csv")):
+        with open(f, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
+
+    pages = {r["url"] for r in rows}
+    n_pages = len([u for u in pages if re.search(r"\.html$", u)]) or len(pages)
     pages_by_type = collections.defaultdict(set)
     rows_by_type = collections.Counter()
     for r in rows:
