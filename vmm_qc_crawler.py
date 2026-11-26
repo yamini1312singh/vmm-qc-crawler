@@ -24,7 +24,10 @@ from bs4 import BeautifulSoup
 BASE = "https://www.vishalmegamart.com"
 HEADERS = {"User-Agent": "VMM-internal-QC-bot/0.1 (contact: catalogue-qc)"}
 
-PLACEHOLDERS = ["Modal Title", "Lorem ipsum", "within days of", "Privacy Privacy", "image number null"]
+DIMENSION_CATEGORIES = {"home-furnishing", "home-organization-and-d%c3%a9cor", "home-organization-and-decor", "cleaning-and-bath", "kitchenware", "tableware-and-dinnerware"}
+DIMENSION_SKIP = r"\d(\.\d+)?\s?(ml|l|ltr|litre|liter|kg|g|gm)\b|candle|\bpens?\b|pencil|refill|sharpener|battery|batteries"
+MAKER_WORDS = r"manufactur|importer|imported by|brand owner|marketed by|marketer|packed by|packer|distributed by|made by"
+PLACEHOLDERS = ["Lorem ipsum", "within days of", "Privacy Privacy"]   # "Modal Title" and alt-text placeholders are not visible to shoppers
 KNOWN_TYPOS = {"handkercheif": "handkerchief", "ingrediants": "ingredients",
                "quaranteed": "guaranteed", "ratten": "rattan", "vishalmegamarket": "vishalmegamart"}
 COLOUR_WORDS = ["Black", "White", "Off White", "Navy Blue", "Blue", "Light Blue", "Dark Blue", "Mid Blue",
@@ -104,10 +107,19 @@ def colours_disagree(a, b):
 def variant_jsons(soup, cap=3):
     """The specification table is loaded per variant (Product-Variation); fetch a few variants."""
     urls, out = [], []
-    for b in soup.select("[data-attr-value][data-url]"):
+    for b in soup.select("[data-url*=Product-Variation]"):
         u = htmllib.unescape(b.get("data-url", ""))
+        if u.startswith("/"):
+            u = "https://www.vishalmegamart.com" + u          # the site now emits relative variant URLs
         if "Product-Variation" in u and u not in urls:
             urls.append(u)
+    for m in re.finditer(r'((?:https://www\.vishalmegamart\.com)?/on/demandware\.store/[^"\'\s<>]*Product-Variation\?[^"\'\s<>]*dwvar[^"\'\s<>]*)', str(soup)):
+        u = htmllib.unescape(m.group(1))
+        if u.startswith("/"):
+            u = "https://www.vishalmegamart.com" + u
+        if u not in urls:
+            urls.append(u)
+    urls.sort(key=lambda x: "dwvar" not in x)                  # real variants first
     for u in urls[:cap]:
         try:
             r = requests.get(u, headers={**HEADERS, "X-Requested-With": "XMLHttpRequest"}, timeout=30)
@@ -161,10 +173,6 @@ def pack_checks(title, specs):
     if units is None and (specs.get("no. of units") or "").strip().isdigit():
         units = int(specs["no. of units"])
     claim = title_pack_size(title)
-    if claim and claim > 1 and units is not None and units != claim:
-        out.append(("Pack size in title does not match contents", f"title says {claim}, specifications say {units}"))
-    if claim in (None, 0) and units and units > 1 and (specs.get("sales package content") or "").strip().isdigit():
-        out.append(("Multi-unit product but title has no 'Pack of'", f"{units} units in the pack, title '{title}'"))
     if (claim == 1 or (claim == 0 and units == 1)) or re.search(r"pack of 1\b", title, re.I):
         out.append(("Single product but title says 'Pack of'", f"title '{title}', {units or 1} unit"))
     return out
@@ -251,12 +259,16 @@ def check_page(url, html, images=False):
     # Mandatory fields (Legal Metrology + PDP basics); text-based, so confirm on a few pages
     # Mandatory fields. The specification table is loaded per variant, so a field only counts as missing
     # when it is absent from the page AND from the first few variants.
-    variants = variant_jsons(raw_soup) if not re.search(r"Manufacturer details", text) or not re.search(r"Country of origin", text) else []
+    base_labels = text + " " + " ".join(page_specs(soup, []))
+    variants = variant_jsons(raw_soup) if not re.search(MAKER_WORDS, base_labels, re.I) or not re.search(r"Country of origin", base_labels, re.I) else []
     specs = page_specs(soup, variants)
     vtext = " ".join(specs)
-    if not re.search(r"Manufacturer", text + " " + vtext, re.I):
+    # Manufacturer = importer = brand owner (and marketed/packed by): any of these counts as the detail being present
+    # Any of these words on the page counts (apparel pages show "Brand Owner - Vishal Mega Mart Ltd." in the return-policy block)
+    if not re.search(MAKER_WORDS, text + " " + vtext, re.I):
         issues.append(("Manufacturer details missing", ""))
-    if not re.search(r"Country of origin", text + " " + vtext, re.I):
+    # Country of origin is only required for electronics (appliances) and toys
+    if ("/appliances/" in url or "toy" in url.lower()) and not re.search(r"Country of origin", vtext, re.I):
         issues.append(("Country of origin missing", ""))
     desc = soup.select_one("[class*=description], #description, .product-description")
     vdesc = any(len(clean(BeautifulSoup((v.get("product") or {}).get("longDescription") or "", "lxml").get_text())) >= 40 for v in variants)
@@ -272,13 +284,7 @@ def check_page(url, html, images=False):
         if norm(brand) not in norm(title):
             issues.append(("Brand missing from visible title (generic title)", f"brand '{brand}' | title '{title}'"))
 
-    # Images
-    alts = [i.get("alt", "") for i in soup.find_all("img")]
-    bad = [a for a in alts if re.search(r",\s*,|\bnull\b", a)]
-    if bad:
-        issues.append(("Image alt text malformed (empty field / null)", bad[0]))
-    if any(a.strip() == "Banner-1" for a in alts):
-        issues.append(("Placeholder alt text 'Banner-1'", ""))
+    alts = [i.get("alt", "") for i in soup.find_all("img")]   # alt text is not visible to shoppers, so it is not checked
 
     # Colour: title vs selected swatch vs colour named in the main image's alt text
     t = title.replace(brand, "") if brand else title
@@ -291,26 +297,17 @@ def check_page(url, html, images=False):
         issues.append(("Selected colour differs from image colour name", f"swatch '{selected_colour}' vs image '{', '.join(sorted(a_fam))}'"))
 
     # Primary image quality (pre-screen; flagged items need a human look)
-    if images and og_img:
-        try:
-            import qc_images
-            im = qc_images.load(og_img)
-            if im is not None:
-                m = qc_images.metrics(im)
-                apparel = any(d in url for d in ("/women/", "/mens-fashion/", "/kids-and-infants/"))
-                if apparel:
-                    m["touching"] = []          # model shots are cropped on purpose; only the square check applies
-                issues.extend(qc_images.verdicts(m))
-        except Exception as e:                  # image trouble must not hide the text checks
-            issues.append(("Image could not be analysed", repr(e)[:80]))
 
     # Fingerprint for the duplicate-listing check (merged across the whole crawl, then dropped)
     img_id = re.search(r"/(dw[0-9a-f]{8})/images/", og_img or "")
     issues.append(("_fingerprint", json.dumps({"img": img_id.group(1) if img_id else "", "colour": selected_colour,
                                                "size": sel_size, "title": title.lower(), "img_url": og_img})))
 
-    # Gallery images of household pages, queued for the daily image-reading step (C45, dimensions shown)
-    if any(d in url for d in ("/home-and-kitchen/", "/household-care/")):
+    # Gallery images queued for the daily image-reading step (C45). Only products where size matters to a buyer:
+    # furnishing, storage, bath and cleaning items, kitchenware and tableware. Skipped when the title already states a
+    # volume or weight (a 200 ml pan, a 7 L bin) and for stationery, candles, pens, batteries, consumables.
+    m = re.search(r"/en-in/home-and-kitchen/([^/]+)/", url)
+    if m and m.group(1) in DIMENSION_CATEGORIES and not re.search(DIMENSION_SKIP, title, re.I):
         gal = []
         for im in soup.select(".carousel img"):
             src = (im.get("src") or "").split("?")[0]

@@ -36,7 +36,7 @@ jobs:
         run: |
           LIMIT="${{ github.event.inputs.limit || '200' }}"
           DELAY="${{ github.event.inputs.delay || '1.0' }}"
-          ARGS="--out vmm_qc_report.csv --delay $DELAY --shard ${{ matrix.shard }}/4 --images"
+          ARGS="--out vmm_qc_report.csv --delay $DELAY --shard ${{ matrix.shard }}/4"
           if [ "$LIMIT" != "0" ]; then ARGS="$ARGS --limit $LIMIT"; fi
           if [ -f urls.txt ]; then ARGS="$ARGS --urls urls.txt"; fi
           python vmm_qc_crawler.py $ARGS

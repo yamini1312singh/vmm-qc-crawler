@@ -30,7 +30,14 @@ DROP = {"Title: word repeated (review)", "Structured data name differs from page
         # search-engine structured data and unavailable-product checks removed by request
         "Structured data: description is a placeholder", "Structured data: image URLs are null",
         "No brand in structured data", "No Product structured data",
-        "PLP: unavailable product shown"}
+        "PLP: unavailable product shown",
+        # removed on request: pack-size rules, image pre-screens, alt-text checks, empty offer pages
+        "Pack size in title does not match contents", "Multi-unit product but title has no 'Pack of'",
+        "Image looks pixelated / blurry", "Image looks cropped on PDP", "Image looks shabby (poor quality)",
+        "Image could not be analysed", "Image alt text malformed (empty field / null)",
+        "Placeholder alt text 'Banner-1'", "Offer page: no products shown",
+        "PLP: tile missing name or null text", "PLP: tile with missing name / null text",
+        "Offer page: offer not shown on any product"}
 BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
 
 
@@ -92,9 +99,12 @@ def main(shards_dir, out_dir):
     for t, us in by_title.items():
         slugs = {slug(u) for u in us}
         if len(slugs) > 1:                          # same slug = colour/size variants of one product (normal)
-            for u in us:
-                rows.append({"url": u, "title": t, "issue_type": "Same title on different products",
-                             "evidence": f"{len(us)} pages / {len(slugs)} products share this title"})
+            one_per_product = {}
+            for u in sorted(us):
+                one_per_product.setdefault(slug(u), u)
+            urls = sorted(one_per_product.values())
+            rows.append({"url": urls[0], "title": t, "issue_type": "Same title on different products",
+                         "evidence": f"{len(urls)} products share this title:\n" + "\n".join(urls)})   # one entry per title, all links together
         if re.search(r"delisted|liquidation", t, re.I):
             for u in us:
                 rows.append({"url": u, "title": t, "issue_type": "Delisted/liquidation placeholder page is live",
@@ -110,10 +120,12 @@ def main(shards_dir, out_dir):
     for key, us in groups.items():
         slugs = {slug(u) for u in us}
         if len(slugs) > 1:
-            for u in us:
-                others = sorted(slugs - {slug(u)})
-                dup_pages.setdefault(u, f"same main image and title as: {', '.join(others[:3])}")
-    for u, ev in dup_pages.items():
+            one_per_product = {}
+            for u in sorted(us):
+                one_per_product.setdefault(slug(u), u)
+            urls = sorted(one_per_product.values())
+            dup_pages[urls[0]] = f"{len(urls)} listings of the same product (same main image and title):\n" + "\n".join(urls)
+    for u, ev in dup_pages.items():                  # one entry per product, all listing links together
         rows.append({"url": u, "title": title_of.get(u, ""), "issue_type": "Duplicate listing", "evidence": ev})
 
     # Listing-page / banner rows from vmm_qc_listings.py (any listings_report.csv under the shards dir)
@@ -153,7 +165,7 @@ def main(shards_dir, out_dir):
         queue.append(["pdp", u, "PDP main image (random sample)", "", img + ("?sw=900&sh=900" if "?" not in img else ""), ""])
     with open(out / "image_review_queue.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh); w.writerow(["page_type", "page_url", "what", "screenshot_file", "image_url", "pre_screen_flag"]); w.writerows(queue)
-    vs = {"home_images": 0, "plp_pages": 0, "plp_images": 0}
+    vs = {"home_links": 0, "home_banners": 0}
     for f in pathlib.Path(shards_dir).rglob("visual_stats.json"):
         try:
             for k, v in json.load(open(f)).items():
@@ -161,7 +173,8 @@ def main(shards_dir, out_dir):
         except ValueError:
             pass
     no_img = len({r["url"] for r in rows if r["issue_type"] == "Image could not be analysed"})
-    json.dump({"product_pages": len(prints), "product_pages_image_checked": len(prints) - no_img,
+    dq = len(gallery)
+    json.dump({"product_pages": len(prints), "dimension_queue": dq,
                "listing_pages": len(listing_crawled), "queued_for_reading": len(queue), **vs},
               open(out / "stats.json", "w"))
     seen_slug = set()

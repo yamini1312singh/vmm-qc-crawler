@@ -24,12 +24,11 @@ if bench:
     L += ["**The full-site benchmark has finished.** Every later report is compared with these numbers.", ""]
 L += ["## Pages crawled this run", "",
       "| | Pages |", "|---|---|",
-      f"| Product pages, text checks | {g('product_pages')} |",
-      f"| Product pages, image checks (main image measured) | {g('product_pages_image_checked')} |",
+      f"| Product pages (text and spec checks) | {g('product_pages')} |",
       f"| Listing, category and offer pages | {g('listing_pages')} |",
-      f"| Home screen images measured (desktop + mobile) | {g('home_images')} |",
-      f"| Listing pages opened in the browser for image checks | {g('plp_pages')} ({g('plp_images')} tile images) |",
-      f"| Items queued for image reading today | {g('queued_for_reading')} |", "",
+      f"| Home screen links checked | {g('home_links')} |",
+      f"| Home banners checked | {g('home_banners')} |",
+      f"| Household product images queued for the dimensions check | {g('dimension_queue')} |", "",
       "## Mistakes", "",
       "| | Open now |", "|---|---|",
       f"| **Total open mistakes (whole site, rolling)** | **{len(open_):,}** |",
@@ -42,5 +41,5 @@ L += ["", "## Top 8 checks by open mistakes", "", "| Check | Type | Open |", "|-
 for t, n in by.most_common(8):
     L.append(f"| {t} | {'Image' if is_img(t) else 'Text'} | {n:,} |")
 L += ["", f"**Detailed view and tasks by owner:** {sheet}",
-      "", "_Image counts are pre-screen measurements; the image-reading results appear in the sheet's 'Image review' tab at 8:07 am._"]
+      "", "_The dimensions-image check is read by the daily review; its results are in the sheet's 'Image review' tab._"]
 print("\n".join(L))
