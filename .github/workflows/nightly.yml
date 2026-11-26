@@ -1,13 +1,14 @@
 name: VMM nightly QC crawl
 
-# Runs Sun-Thu 20:00 UTC = 01:30 IST Mon-Fri, so the report is ready well before 9 am on every weekday.
+# Runs Sun-Thu 16:17 UTC = 21:47 IST, so the report is ready the same night. GitHub can start scheduled runs hours late
+# (it started one 6.5 hours late), so the early start leaves slack for the 9 am deadline.
 # Each night checks one slice of the product pages (default 1 in 5, so the whole catalogue is covered every
 # week) plus every listing, category and offer page. This keeps the run inside the free GitHub
 # allowance of 2,000 minutes a month. Change SLICES in repo Settings > Variables to cover more per night.
 
 on:
   schedule:
-    - cron: "0 20 * * 0-4"
+    - cron: "17 16 * * 0-4"
   workflow_dispatch:
     inputs:
       slice:
@@ -35,8 +36,7 @@ jobs:
           N="${{ vars.SLICES || '5' }}"
           if [ -n "${{ github.event.inputs.slice }}" ]; then S="${{ github.event.inputs.slice }}"
           else
-            WD=$(TZ=Asia/Kolkata date +%u); WK=$(TZ=Asia/Kolkata date +%V)
-            S="$(( (10#$WK * 5 + WD) % N + 1 ))/$N"
+            S="$(( ${{ github.run_number }} % N + 1 ))/$N"     # rotates through the slices, one per run
           fi
           echo "slice=$S" >> "$GITHUB_OUTPUT"; echo "Slice $S"
 
