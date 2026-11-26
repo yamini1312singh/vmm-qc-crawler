@@ -1,17 +1,17 @@
-# VMM catalogue QC: 2026-11-25
+# VMM catalogue QC: 2026-11-26
 
-- Run: 45600063447 (full); pages checked this run: 21768 (21249 product pages)
-- Open mistakes across the site (rolling): **23325** (previous report 15)
-- New this run: 23313; fixed and verified: 3; reopened: 0
-- Benchmark (2026-11-25, full run of 21768 pages): 23325 open mistakes; change since benchmark: +0
+- Run: 45743186813 (slice); pages checked this run: 4769 (4250 product pages)
+- Open mistakes across the site (rolling): **23241** (previous report 23325)
+- New this run: 2; fixed and verified: 86; reopened: 0
+- Benchmark (2026-11-25, full run of 21768 pages): 23325 open mistakes; change since benchmark: -84
 
 ## Open mistakes by check
 
 | Check | Stage | Severity | Open | Benchmark |
 |---|---|---|---|---|
-| Manufacturer details missing | Product page | High | 10349 | 10349 |
-| Same title on different products | Product page | High | 4514 | 4514 |
-| Country of origin missing | Product page | High | 659 | 659 |
+| Manufacturer details missing | Product page | High | 10350 | 10349 |
+| Same title on different products | Product page | High | 4428 | 4514 |
+| Country of origin missing | Product page | High | 660 | 659 |
 | Multi-unit product but title has no 'Pack of' | Product page | High | 467 | 467 |
 | Delisted/liquidation placeholder page is live | Product page | High | 221 | 221 |
 | Image looks pixelated / blurry | Product page | High | 140 | 140 |
@@ -34,14 +34,14 @@
 
 | Owner | Department | Open |
 |---|---|---|
-| Yamini | kids-and-infants | 7949 |
-| Yamini | women | 5022 |
-| Yamini | mens-fashion | 4033 |
-| Yamini | home-and-kitchen | 4026 |
+| Yamini | kids-and-infants | 7906 |
+| Yamini | women | 5009 |
+| Yamini | home-and-kitchen | 4023 |
+| Yamini | mens-fashion | 4008 |
 | Yamini | food | 1087 |
-| Yamini | personal-care | 715 |
+| Yamini | personal-care | 716 |
 | Yamini | household-care | 205 |
-| Yamini | travel | 108 |
+| Yamini | travel | 107 |
 | Yamini | appliances | 95 |
 | Yamini | flat-deals | 22 |
 | Yamini | chips-and-namkeen | 14 |
