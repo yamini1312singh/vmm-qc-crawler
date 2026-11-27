@@ -98,6 +98,8 @@ def business_dept(dept, cat):
 
 
 SKU_MAP = {}
+# Checks that do not apply to a business department (FMCG pages are not expected to carry a description)
+NOT_APPLICABLE = {"No product description": {"FMCG"}}
 
 
 def sku_prefix(url):
@@ -176,9 +178,14 @@ def main():
     state = {k: dict(v) for k, v in prev.items()}
 
     build_sku_map(set(crawled) | {v["url"] for v in prev.values()})
+    for k in [k for k, v in state.items() if v["issue_type"] in NOT_APPLICABLE
+              and dept_of(v["url"])[0] in NOT_APPLICABLE[v["issue_type"]]]:
+        del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
         if r["issue_type"] not in CATALOGUE:
+            continue
+        if dept_of(r["url"])[0] in NOT_APPLICABLE.get(r["issue_type"], ()):
             continue
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
