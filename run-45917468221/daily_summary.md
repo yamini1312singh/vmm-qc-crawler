@@ -26,7 +26,7 @@
 
 | Owner | Department | Open |
 |---|---|---|
-| Yamini | Site-wide | 139 |
-| aman.pandey@vishalretail.co.in | Apparel | 9906 |
-| jagdish.bisht@vishalretail.co.in | General Merchandise | 9913 |
-| yogita.garyali@vishalretail.co.in | FMCG | 2341 |
+| Yamini | Site-wide | 1 |
+| aman.pandey@vishalretail.co.in | Apparel | 9910 |
+| jagdish.bisht@vishalretail.co.in | General Merchandise | 9926 |
+| yogita.garyali@vishalretail.co.in | FMCG | 2462 |
