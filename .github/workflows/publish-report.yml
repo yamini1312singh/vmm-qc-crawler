@@ -81,6 +81,7 @@ jobs:
         run: cat out/summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Email the report (GitHub issue that mentions the owner; GitHub emails the account address)
+        if: github.event_name != 'workflow_dispatch'   # manual re-publishes do not send email
         run: |
           DATE=$(TZ=Asia/Kolkata date +%Y-%m-%d)
           TITLE="VMM catalogue QC report - ${DATE}"
