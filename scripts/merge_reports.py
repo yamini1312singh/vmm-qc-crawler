@@ -58,6 +58,7 @@ def main(shards_dir, out_dir):
         sys.exit(f"No vmm_qc_report.csv found under {shards_dir}")
 
     rows, seen, prints, listing_crawled, gallery = [], set(), {}, set(), {}
+    all_titles = {}                                  # title of EVERY crawled product page (not only pages with issues)
     for f in files:
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
@@ -72,6 +73,8 @@ def main(shards_dir, out_dir):
                         prints[r["url"]] = json.loads(r["evidence"])
                     except ValueError:
                         pass
+                    if r.get("title"):
+                        all_titles[r["url"]] = r["title"]
                     continue
                 if r["issue_type"].startswith("Duplicate title across SKUs") or r["issue_type"] in DROP:
                     continue                      # duplicates recomputed globally below
@@ -93,12 +96,22 @@ def main(shards_dir, out_dir):
             title_of[r["url"]] = r["title"]
 
     # Global duplicate titles (variants of one product also share titles, so review before acting)
+    for u, t in all_titles.items():
+        title_of.setdefault(u, t)
     by_title = collections.defaultdict(set)
     for u, t in title_of.items():
-        by_title[t].add(u)
+        if "delisted" in t.lower() or "liquidation" in t.lower():
+            by_title[t].add(u)
+    by_norm = collections.defaultdict(set)
+    for u, t in title_of.items():
+        by_norm[re.sub(r"\s+", " ", t.strip().lower())].add(u)
+    by_title2 = {}
+    for n, us in by_norm.items():
+        by_title2[title_of[sorted(us)[0]]] = us
+    by_title.update(by_title2)
     for t, us in by_title.items():
         slugs = {slug(u) for u in us}
-        if len(slugs) > 1:                          # same slug = colour/size variants of one product (normal)
+        if len(slugs) > 1 and not re.search(r"delisted|liquidation", t, re.I):   # same slug = colour/size variants of one product (normal)
             one_per_product = {}
             for u in sorted(us):
                 one_per_product.setdefault(slug(u), u)
@@ -135,11 +148,15 @@ def main(shards_dir, out_dir):
                 if r["issue_type"] == "_crawled":
                     listing_crawled.add(r["url"])
                     continue
+                if r["issue_type"] in DROP:
+                    continue
                 rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
     # Browser-based image checks (home screen + sample of listing pages)
     for f in sorted(pathlib.Path(shards_dir).rglob("visual_report.csv")):
         with open(f, newline="", encoding="utf-8") as fh:
             for r in csv.DictReader(fh):
+                if r["issue_type"] in DROP:
+                    continue
                 rows.append({k: r.get(k, "") for k in ("url", "title", "issue_type", "evidence")})
     # Queue for the daily image-reading step: home banners, listing grids, PDP images the pre-screen flagged, plus a PDP sample
     import random, shutil
