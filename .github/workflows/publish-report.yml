@@ -40,9 +40,6 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir shards
           find shards -name '*.csv' -o -name '*.jpg' | sort | head -50
 
-      - name: Merge reports
-        run: python scripts/merge_reports.py shards out
-
       - name: Fetch previous state
         run: |
           REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -51,6 +48,9 @@ jobs:
           else
             mkdir prev
           fi
+
+      - name: Merge reports
+        run: python scripts/merge_reports.py shards out prev
 
       - name: Build task list, benchmark and history
         run: |

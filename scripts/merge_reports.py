@@ -50,7 +50,7 @@ def dept(url):
     return parts[4] if len(parts) > 5 else "unknown"
 
 
-def main(shards_dir, out_dir):
+def main(shards_dir, out_dir, prev_dir=None):
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     files = sorted(pathlib.Path(shards_dir).rglob("vmm_qc_report.csv"))
@@ -96,7 +96,19 @@ def main(shards_dir, out_dir):
             title_of[r["url"]] = r["title"]
 
     # Global duplicate titles (variants of one product also share titles, so review before acting)
-    for u, t in all_titles.items():
+    # Titles remembered from earlier nights, so same-title groups span the whole site even though each night crawls a slice
+    known = {}
+    pt = pathlib.Path(prev_dir or "nope") / "state" / "titles.csv.gz"
+    if pt.exists():
+        import gzip
+        with gzip.open(pt, "rt", encoding="utf-8", newline="") as fh:
+            known = {r["url"]: r["title"] for r in csv.DictReader(fh)}
+    known.update(all_titles)
+    (out / "state").mkdir(exist_ok=True)
+    import gzip
+    with gzip.open(out / "state" / "titles.csv.gz", "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["url", "title"]); w.writerows(sorted(known.items()))
+    for u, t in known.items():
         title_of.setdefault(u, t)
     by_title = collections.defaultdict(set)
     for u, t in title_of.items():
@@ -281,6 +293,6 @@ def main(shards_dir, out_dir):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])
