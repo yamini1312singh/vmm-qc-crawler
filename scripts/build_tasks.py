@@ -84,6 +84,19 @@ def parse(url):
     return p[0], (p[1] if len(p) > 2 else "")
 
 
+BUSINESS = {"women": "Apparel", "mens-fashion": "Apparel", "kids-and-infants": "Apparel",
+            "home-and-kitchen": "General Merchandise", "appliances": "General Merchandise", "travel": "General Merchandise",
+            "food": "FMCG", "personal-care": "FMCG", "household-care": "FMCG"}
+GM_CATEGORIES = {"sports-and-toys"}            # toys and sports sit with General Merchandise even under Kids
+
+
+def business_dept(dept, cat):
+    """Business department that owns a site department/category: Apparel, General Merchandise or FMCG."""
+    if dept == "kids-and-infants" and cat in GM_CATEGORIES:
+        return "General Merchandise"
+    return BUSINESS.get(dept, "Site-wide")
+
+
 def load_owners(path):
     rules = []
     try:
@@ -150,10 +163,15 @@ def main():
             s["last_seen"] = today; s["title"] = r["title"] or s["title"]; s["evidence"] = r["evidence"]
         else:
             state[key] = {"issue_id": key, "url": r["url"], "title": r["title"], "issue_type": r["issue_type"],
-                          "evidence": r["evidence"], "department": dept, "category": cat,
-                          "owner": owner_of(dept, cat), "first_seen": today, "last_seen": today,
+                          "evidence": r["evidence"], "department": business_dept(dept, cat), "category": cat,
+                          "owner": owner_of(business_dept(dept, cat), cat), "first_seen": today, "last_seen": today,
                           "status": "Open", "fixed_on": ""}
             new_ct += 1
+    for s in state.values():                 # department and owner follow the current mapping, also for older entries
+        d0, c0 = parse(s["url"])
+        s["department"] = business_dept(d0, c0)
+        s["category"] = c0
+        s["owner"] = owner_of(s["department"], c0)
     for key, s in state.items():
         if key in detected or s["status"] != "Open":
             continue
