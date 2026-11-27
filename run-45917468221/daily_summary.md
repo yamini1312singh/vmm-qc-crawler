@@ -1,8 +1,8 @@
 # VMM catalogue QC: 2026-11-27
 
 - Run: 45917468221 (slice); pages checked this run: 4731 (4212 product pages)
-- Open mistakes across the site (rolling): **22299** (previous report 22300)
-- New this run: 0; fixed and verified: 2; reopened: 1
+- Open mistakes across the site (rolling): **22299** (previous report 22299)
+- New this run: 0; fixed and verified: 0; reopened: 0
 - Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -10
 
 ## Open mistakes by check
@@ -26,40 +26,7 @@
 
 | Owner | Department | Open |
 |---|---|---|
-| Yamini | home-and-kitchen | 8071 |
-| Yamini | kids-and-infants | 4654 |
-| Yamini | women | 3941 |
-| Yamini | mens-fashion | 2537 |
-| Yamini | food | 1249 |
-| Yamini | personal-care | 902 |
-| Yamini | travel | 448 |
-| Yamini | household-care | 190 |
-| Yamini | appliances | 168 |
-| Yamini | chips-and-namkeen | 30 |
-| Yamini | flat-deals | 27 |
-| Yamini | biscuits | 20 |
-| Yamini | quick-bites | 14 |
-| Yamini | gifts-for-brother | 11 |
-| Yamini | gifts-for-sister | 10 |
-| Yamini | black-tie-mens-socks-pack-of-3 | 4 |
-| Yamini | spring-care | 2 |
-| Yamini | festive-deals-2 | 2 |
-| Yamini | secret-discounts | 1 |
-| Yamini | top-sellers-of-the-week | 1 |
-| Yamini | levelnxt-black-duffle-bag | 1 |
-| Yamini | levelnxt-brown-duffle-bag | 1 |
-| Yamini | daily-deal-fest | 1 |
-| Yamini | biggest-offers-on-appliances | 1 |
-| Yamini | dabur-real-active-coconut-water | 1 |
-| Yamini | mr.fresh-coco-100-%25-tender-coconut-water | 1 |
-| Yamini | festive-special | 1 |
-| Yamini | robin-liquid-bleach | 1 |
-| Yamini | vanish-liquid-bleach | 1 |
-| Yamini | home-beautiful-set-of-5-kids-printed-disposable-3-ply-mask | 1 |
-| Yamini | home-beautiful-n95-brown-mask | 1 |
-| Yamini | home-beautiful-printed-disposable-3-ply-mask-set-of-5 | 1 |
-| Yamini | home-beautiful-plain-kids-n95-face-mask | 1 |
-| Yamini | home-beautiful-face-mask | 1 |
-| Yamini | light-green-polyester-duffle-bag | 1 |
-| Yamini | blue-polyester-duffle-bag | 1 |
-| Yamini | Home page | 1 |
+| Yamini | Site-wide | 139 |
+| aman.pandey@vishalretail.co.in | Apparel | 9906 |
+| jagdish.bisht@vishalretail.co.in | General Merchandise | 9913 |
+| yogita.garyali@vishalretail.co.in | FMCG | 2341 |
