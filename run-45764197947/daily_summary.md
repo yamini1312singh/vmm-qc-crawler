@@ -1,9 +1,9 @@
-# VMM catalogue QC: 2026-11-26
+# VMM catalogue QC: 2026-11-27
 
 - Run: 45764197947 (full); pages checked this run: 21759 (21240 product pages)
-- Open mistakes across the site (rolling): **22309**
-- New this run: 22309; fixed and verified: 0; reopened: 0
-- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: +0
+- Open mistakes across the site (rolling): **22300** (previous report 22359)
+- New this run: 0; fixed and verified: 80; reopened: 21
+- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -9
 
 ## Open mistakes by check
 
@@ -11,11 +11,9 @@
 |---|---|---|---|---|
 | Manufacturer details missing | Product page | High | 339 | 339 |
 | Delisted/liquidation placeholder page is live | Product page | High | 210 | 210 |
-| Same title on different products | Product page | High | 184 | 184 |
+| Same title on different products | Product page | High | 183 | 184 |
 | Country of origin missing | Product page | High | 17 | 17 |
-| Offer page: no products shown | Offers | High | 7 | 7 |
 | Duplicate listing | Product page | High | 1 | 1 |
-| Offer page: offer not shown on any product | Offers | High | 1 | 1 |
 | Home screen: department tile missing | Home screen | High | 1 | 1 |
 | Placeholder / template text visible on page | Product page | Medium | 14654 | 14654 |
 | No product description | Product page | Medium | 6216 | 6216 |
@@ -30,7 +28,7 @@
 |---|---|---|
 | Yamini | home-and-kitchen | 8071 |
 | Yamini | kids-and-infants | 4653 |
-| Yamini | women | 3942 |
+| Yamini | women | 3941 |
 | Yamini | mens-fashion | 2537 |
 | Yamini | food | 1250 |
 | Yamini | personal-care | 902 |
@@ -43,7 +41,6 @@
 | Yamini | quick-bites | 14 |
 | Yamini | gifts-for-brother | 11 |
 | Yamini | gifts-for-sister | 10 |
-| Yamini | Campaign / offer pages | 8 |
 | Yamini | black-tie-mens-socks-pack-of-3 | 4 |
 | Yamini | spring-care | 2 |
 | Yamini | festive-deals-2 | 2 |
