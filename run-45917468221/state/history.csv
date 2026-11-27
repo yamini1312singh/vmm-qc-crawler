@@ -1,0 +1,29 @@
+date,run_id,mode,pages_crawled,issue_type,open_mistakes
+2026-11-26,45764197947,full,21759,Known typo on page,1
+2026-11-26,45764197947,full,21759,No product description,6216
+2026-11-26,45764197947,full,21759,Placeholder / template text visible on page,14654
+2026-11-26,45764197947,full,21759,Title: repeated word,152
+2026-11-26,45764197947,full,21759,Manufacturer details missing,339
+2026-11-26,45764197947,full,21759,Title: missing space / odd casing inside word,493
+2026-11-26,45764197947,full,21759,Country of origin missing,17
+2026-11-26,45764197947,full,21759,Single product but title says 'Pack of',33
+2026-11-26,45764197947,full,21759,Same title on different products,184
+2026-11-26,45764197947,full,21759,Delisted/liquidation placeholder page is live,210
+2026-11-26,45764197947,full,21759,Duplicate listing,1
+2026-11-26,45764197947,full,21759,Offer page: no products shown,7
+2026-11-26,45764197947,full,21759,Offer page: offer not shown on any product,1
+2026-11-26,45764197947,full,21759,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,6215
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,236
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Offer page: no products shown,7
+2026-11-27,45917468221,slice,4731,Offer page: offer not shown on any product,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
