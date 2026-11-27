@@ -16,7 +16,7 @@ Outputs  <out>/state/issues.csv.gz   rolling register of every mistake with firs
 A mistake is "fixed (verified)" only when its page was crawled today and the mistake was not found again.
 Pages not crawled today keep their previous status (the nightly run covers one slice of the catalogue).
 """
-import argparse, csv, collections, datetime, gzip, hashlib, json, pathlib, re
+import re, argparse, csv, collections, datetime, gzip, hashlib, json, pathlib, re
 
 # check name -> (journey stage, severity)
 CATALOGUE = {
@@ -97,6 +97,35 @@ def business_dept(dept, cat):
     return BUSINESS.get(dept, "Site-wide")
 
 
+SKU_MAP = {}
+
+
+def sku_prefix(url):
+    m = re.search(r"/(\d{6,})[A-Za-z\-]*\.html", url)
+    return m.group(1)[:4] if m else ""
+
+
+def build_sku_map(urls):
+    """Pages under campaign collections (e.g. /en-in/flat-deals/...) carry no department in the URL; the first four
+    digits of the product code show which business department the product belongs to (learned from normal URLs)."""
+    votes = collections.defaultdict(collections.Counter)
+    for u in urls:
+        d, c = parse(u)
+        b = business_dept(d, c)
+        if b != "Site-wide" and sku_prefix(u):
+            votes[sku_prefix(u)][b] += 1
+    SKU_MAP.clear()
+    SKU_MAP.update({k: v.most_common(1)[0][0] for k, v in votes.items()})
+
+
+def dept_of(url):
+    d, c = parse(url)
+    b = business_dept(d, c)
+    if b == "Site-wide" and sku_prefix(url) in SKU_MAP:
+        b = SKU_MAP[sku_prefix(url)]
+    return b, d, c
+
+
 def load_owners(path):
     rules = []
     try:
@@ -146,6 +175,7 @@ def main():
     prev_total = sum(1 for r in prev.values() if r["status"] == "Open")
     state = {k: dict(v) for k, v in prev.items()}
 
+    build_sku_map(set(crawled) | {v["url"] for v in prev.values()})
     detected = {}
     for r in issues:
         if r["issue_type"] not in CATALOGUE:
@@ -163,15 +193,15 @@ def main():
             s["last_seen"] = today; s["title"] = r["title"] or s["title"]; s["evidence"] = r["evidence"]
         else:
             state[key] = {"issue_id": key, "url": r["url"], "title": r["title"], "issue_type": r["issue_type"],
-                          "evidence": r["evidence"], "department": business_dept(dept, cat), "category": cat,
-                          "owner": owner_of(business_dept(dept, cat), cat), "first_seen": today, "last_seen": today,
+                          "evidence": r["evidence"], "department": dept_of(r["url"])[0], "category": cat,
+                          "owner": owner_of(dept_of(r["url"])[0], cat), "first_seen": today, "last_seen": today,
                           "status": "Open", "fixed_on": ""}
             new_ct += 1
     for s in state.values():                 # department and owner follow the current mapping, also for older entries
-        d0, c0 = parse(s["url"])
-        s["department"] = business_dept(d0, c0)
+        b0, d0, c0 = dept_of(s["url"])
+        s["department"] = b0
         s["category"] = c0
-        s["owner"] = owner_of(s["department"], c0)
+        s["owner"] = owner_of(b0, c0)
     for key, s in state.items():
         if key in detected or s["status"] != "Open":
             continue
