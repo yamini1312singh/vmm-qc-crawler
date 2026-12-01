@@ -99,6 +99,7 @@ def business_dept(dept, cat):
 
 SKU_MAP = {}
 # Checks that do not apply to a business department (FMCG pages are not expected to carry a description)
+RETIRED = {"Manufacturer details missing"}      # manufacturer details are not put on pages (1 Dec 2026)
 NOT_APPLICABLE = {"No product description": {"FMCG"}}
 
 
@@ -178,12 +179,14 @@ def main():
     state = {k: dict(v) for k, v in prev.items()}
 
     build_sku_map(set(crawled) | {v["url"] for v in prev.values()})
+    for k in [k for k, v in state.items() if v["issue_type"] in RETIRED]:
+        del state[k]                                    # checks removed by request
     for k in [k for k, v in state.items() if v["issue_type"] in NOT_APPLICABLE
               and dept_of(v["url"])[0] in NOT_APPLICABLE[v["issue_type"]]]:
         del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
-        if r["issue_type"] not in CATALOGUE:
+        if r["issue_type"] not in CATALOGUE or r["issue_type"] in RETIRED:
             continue
         if dept_of(r["url"])[0] in NOT_APPLICABLE.get(r["issue_type"], ()):
             continue

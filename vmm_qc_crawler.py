@@ -260,13 +260,10 @@ def check_page(url, html, images=False):
     # Mandatory fields. The specification table is loaded per variant, so a field only counts as missing
     # when it is absent from the page AND from the first few variants.
     base_labels = text + " " + " ".join(page_specs(soup, []))
-    variants = variant_jsons(raw_soup) if not re.search(MAKER_WORDS, base_labels, re.I) or not re.search(r"Country of origin", base_labels, re.I) else []
+    variants = variant_jsons(raw_soup) if not re.search(r"Country of origin", base_labels, re.I) else []
     specs = page_specs(soup, variants)
     vtext = " ".join(specs)
-    # Manufacturer = importer = brand owner (and marketed/packed by): any of these counts as the detail being present
-    # Any of these words on the page counts (apparel pages show "Brand Owner - Vishal Mega Mart Ltd." in the return-policy block)
-    if not re.search(MAKER_WORDS, text + " " + vtext, re.I):
-        issues.append(("Manufacturer details missing", ""))
+    # Manufacturer details are not put on product pages (removed from checks by request, 1 Dec 2026)
     # Country of origin is only required for electronics (appliances) and toys
     if ("/appliances/" in url or "toy" in url.lower()) and not re.search(r"Country of origin", vtext, re.I):
         issues.append(("Country of origin missing", ""))
