@@ -1,0 +1,21 @@
+name: Same-title suggestions
+on:
+  workflow_dispatch:
+jobs:
+  suggest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: crawl-reports, path: reports}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml pandas
+      - run: python scripts/title_suggestions.py reports/latest/open_mistakes.csv.gz same_title_suggestions.csv
+      - name: Publish
+        run: |
+          cp same_title_suggestions.csv reports/latest/
+          cd reports && git config user.name "qc-bot" && git config user.email "qc-bot@users.noreply.github.com"
+          git add latest/same_title_suggestions.csv && git commit -qm "Same-title suggestions" && git push
