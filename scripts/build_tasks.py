@@ -16,7 +16,8 @@ Outputs  <out>/state/issues.csv.gz   rolling register of every mistake with firs
 A mistake is "fixed (verified)" only when its page was crawled today and the mistake was not found again.
 Pages not crawled today keep their previous status (the nightly run covers one slice of the catalogue).
 """
-import re, argparse, csv, collections, datetime, gzip, hashlib, json, pathlib, re
+import re
+import urllib.parse, argparse, csv, collections, datetime, gzip, hashlib, json, pathlib, re
 
 # check name -> (journey stage, severity)
 CATALOGUE = {
@@ -121,9 +122,21 @@ def build_sku_map(urls):
     SKU_MAP.update({k: v.most_common(1)[0][0] for k, v in votes.items()})
 
 
+# Standing rule (1 Dec 2026): every type of bag and every hair accessory belongs to General Merchandise (owner: Jagdish),
+# wherever the site files it (Women / Men / Kids accessories, Travel ...)
+GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories)(-|$)")
+
+
+def gm_by_subcategory(url):
+    parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
+    return len(parts) >= 5 and bool(GM_PRODUCT_SLUG.search(parts[3]))      # /en-in/<dept>/<category>/<sub-category>/<product>.html
+
+
 def dept_of(url):
     d, c = parse(url)
     b = business_dept(d, c)
+    if gm_by_subcategory(url):
+        return "General Merchandise", d, c
     if b == "Site-wide" and sku_prefix(url) in SKU_MAP:
         b = SKU_MAP[sku_prefix(url)]
     return b, d, c
