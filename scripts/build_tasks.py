@@ -99,7 +99,7 @@ def business_dept(dept, cat):
 
 SKU_MAP = {}
 # Checks that do not apply to a business department (FMCG pages are not expected to carry a description)
-RETIRED = {"Manufacturer details missing"}      # manufacturer details are not put on pages (1 Dec 2026)
+RETIRED = {"Manufacturer details missing", "Delisted/liquidation placeholder page is live"}      # manufacturer details are not put on pages (1 Dec 2026)
 NOT_APPLICABLE = {"No product description": {"FMCG"}}
 
 

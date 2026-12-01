@@ -22,7 +22,7 @@ TEMPLATE_SHARE = 0.9
 # Clearer names for issues whose crawler label could be misread
 RENAME = {}
 # Rules that proved too noisy on the real catalogue; dropped from the report
-DROP = {"Manufacturer details missing", "Title: word repeated (review)", "Structured data name differs from page title",
+DROP = {"Manufacturer details missing", "Delisted/liquidation placeholder page is live", "Title: word repeated (review)", "Structured data name differs from page title",
         # single price without discount is expected; net-quantity label and 0-review stars are not checked
         "MRP not shown on PDP", "No MRP label or struck-through MRP (single price shown)",
         "Net quantity not labelled", "No 'Net Quantity' label (quantity shown as Size/Capacity)",
