@@ -176,6 +176,9 @@ def main():
     # ---- previous register
     prev = {r["issue_id"]: r for r in read_gz_csv(pathlib.Path(a.prev) / "state" / "issues.csv.gz")}
     prev_total = sum(1 for r in prev.values() if r["status"] == "Open")
+    for v in prev.values():
+        if v["status"] == "Fixed (verified)":
+            v["status"] = "Solved"                      # renamed: closed items are shown as Solved
     state = {k: dict(v) for k, v in prev.items()}
 
     build_sku_map(set(crawled) | {v["url"] for v in prev.values()})
@@ -198,7 +201,7 @@ def main():
         dept, cat = parse(r["url"])
         if key in state:
             s = state[key]
-            if s["status"] == "Fixed (verified)":
+            if s["status"] == "Solved":
                 s["status"], s["fixed_on"] = "Open", ""; reopened += 1
             s["last_seen"] = today; s["title"] = r["title"] or s["title"]; s["evidence"] = r["evidence"]
         else:
@@ -216,7 +219,7 @@ def main():
         if key in detected or s["status"] != "Open":
             continue
         if s["url"] in crawled:             # page was checked today and the mistake is gone
-            s["status"], s["fixed_on"] = "Fixed (verified)", today; fixed_ct += 1
+            s["status"], s["fixed_on"] = "Solved", today; fixed_ct += 1
     rows = list(state.values())
     with gzip.open(out / "state" / "issues.csv.gz", "wt", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=STATE_FIELDS); w.writeheader(); w.writerows(rows)
@@ -264,7 +267,7 @@ def main():
     lines = [f"# VMM catalogue QC: {today}", "",
              f"- Run: {a.run_id} ({mode}); pages checked this run: {len(crawled)} ({n_product_pages} product pages)",
              f"- Open mistakes across the site (rolling): **{len(open_rows)}**" + (f" (previous report {prev_total})" if prev else ""),
-             f"- New this run: {new_ct}; fixed and verified: {fixed_ct}; reopened: {reopened}"]
+             f"- New this run: {new_ct}; solved (closed): {fixed_ct}; reopened: {reopened}"]
     if baseline:
         lines.append(f"- Benchmark ({baseline['date']}, full run of {baseline['pages_crawled']} pages): {baseline['total_open']} open mistakes; change since benchmark: {len(open_rows) - baseline['total_open']:+d}")
     else:
