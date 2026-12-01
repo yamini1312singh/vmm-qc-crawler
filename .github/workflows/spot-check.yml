@@ -4,23 +4,34 @@ on:
 jobs:
   spot:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -r requirements.txt
-      - run: python vmm_qc_crawler.py --urls config/spot_urls.txt --out spot.csv --workers 4 --delay 0.5
-      - name: Result
+      - run: pip install requests beautifulsoup4
+      - name: Where does the word appear
         run: |
           python - <<'PY'
-          import csv
-          rows=list(csv.DictReader(open("spot.csv",encoding="utf-8")))
-          pages={r["url"] for r in rows}
-          typo=[r for r in rows if "typo" in r["issue_type"].lower()]
-          print("PAGES_WITH_ISSUE_ROWS", len(pages))
-          print("TYPO_ROWS", len(typo))
-          for r in typo[:15]: print("TYPO", r["url"], r["evidence"])
-          n=sum(1 for l in open("config/spot_urls.txt") if l.strip())
-          print("URLS_CHECKED", n)
+          import re, requests
+          from bs4 import BeautifulSoup
+          urls = ["https://www.vishalmegamart.com/en-in/kids-and-infants/kids-accessories/socks-gloves-and-handkercheif/hand-print-girls-hanky-/1132102360WHT.html",
+                  "https://www.vishalmegamart.com/en-in/mens-fashion/accessories/wallet-and-belts/mens-black-casual-belt-mens-black-polyurethane-casual-belt/1240018427.html",
+                  "https://www.vishalmegamart.com/en-in/food/processed-foods/biscuits-and-cakes/britannia-bourbon-treat-biscuits/1310002986-m.html"]
+          for u in urls:
+              raw = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40).text
+              soup = BeautifulSoup(raw, "html.parser")
+              for t in soup(["script", "style", "noscript"]): t.decompose()
+              text = soup.get_text(" ", strip=True)
+              print("PAGE", u)
+              print("  raw_count", len(re.findall("handkercheif", raw, re.I)), "visible_text_count", len(re.findall("handkercheif", text, re.I)), "correct_spelling_in_text", len(re.findall("handkerchief", text, re.I)))
+              for m in list(re.finditer("handkercheif", text, re.I))[:3]:
+                  print("  TEXT:", text[max(0, m.start()-60): m.end()+60])
+              for a in soup.find_all(True):
+                  for k, v in a.attrs.items():
+                      if isinstance(v, str) and re.search("handkercheif", v, re.I):
+                          print("  ATTR:", a.name, k, v[:120]); break
+                  else:
+                      continue
+                  break
           PY
