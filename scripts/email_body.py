@@ -9,13 +9,13 @@ out = pathlib.Path(sys.argv[1]); sheet = sys.argv[2]; bench = "--benchmark" in s
 st = json.load(open(out / "stats.json")) if (out / "stats.json").exists() else {}
 with gzip.open(out / "state" / "issues.csv.gz", "rt", encoding="utf-8") as fh:
     reg = list(csv.DictReader(fh))
-open_ = [r for r in reg if r["status"] != "Fixed (verified)"]
+open_ = [r for r in reg if r["status"] not in ("Fixed (verified)", "Solved")]
 is_img = lambda t: "image" in t.lower() or "alt text" in t.lower()
 by = collections.Counter(r["issue_type"] for r in open_)
 txt_total = sum(n for t, n in by.items() if not is_img(t)); img_total = sum(n for t, n in by.items() if is_img(t))
 base = json.load(open(out / "state" / "baseline.json")) if (out / "state" / "baseline.json").exists() else None
 summ = (out / "daily_summary.md").read_text(encoding="utf-8") if (out / "daily_summary.md").exists() else ""
-m = re.search(r"New this run: (\d+); fixed and verified: (\d+); reopened: (\d+)", summ)
+m = re.search(r"New this run: (\d+); solved \(closed\): (\d+); reopened: (\d+)", summ)
 new, fixed, reo = m.groups() if m else ("?", "?", "?")
 g = lambda k: f"{st.get(k, 0):,}"
 
