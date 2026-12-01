@@ -1,0 +1,26 @@
+name: Spot check (typo)
+on:
+  workflow_dispatch:
+jobs:
+  spot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python vmm_qc_crawler.py --urls config/spot_urls.txt --out spot.csv --workers 4 --delay 0.5
+      - name: Result
+        run: |
+          python - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open("spot.csv",encoding="utf-8")))
+          pages={r["url"] for r in rows}
+          typo=[r for r in rows if "typo" in r["issue_type"].lower()]
+          print("PAGES_WITH_ISSUE_ROWS", len(pages))
+          print("TYPO_ROWS", len(typo))
+          for r in typo[:15]: print("TYPO", r["url"], r["evidence"])
+          n=sum(1 for l in open("config/spot_urls.txt") if l.strip())
+          print("URLS_CHECKED", n)
+          PY
