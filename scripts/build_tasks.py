@@ -182,8 +182,10 @@ def main():
     state = {k: dict(v) for k, v in prev.items()}
 
     build_sku_map(set(crawled) | {v["url"] for v in prev.values()})
-    for k in [k for k, v in state.items() if v["issue_type"] in RETIRED]:
-        del state[k]                                    # checks removed by request
+    retired_ct = 0
+    for v in state.values():
+        if v["issue_type"] in RETIRED and v["status"] == "Open":
+            v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
     for k in [k for k, v in state.items() if v["issue_type"] in NOT_APPLICABLE
               and dept_of(v["url"])[0] in NOT_APPLICABLE[v["issue_type"]]]:
         del state[k]                                    # drop entries recorded before this rule existed
@@ -196,7 +198,8 @@ def main():
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
         detected.setdefault(key, r)
-    new_ct = fixed_ct = reopened = 0
+    new_ct = reopened = 0
+    fixed_ct = retired_ct
     for key, r in detected.items():
         dept, cat = parse(r["url"])
         if key in state:
