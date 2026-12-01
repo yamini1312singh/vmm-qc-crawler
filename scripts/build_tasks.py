@@ -104,6 +104,18 @@ RETIRED = {"Manufacturer details missing", "Delisted/liquidation placeholder pag
 NOT_APPLICABLE = {"No product description": {"FMCG"}}
 
 
+def product_code(url):
+    """Product code = the file name in the product URL (e.g. .../1132099397WHT.html -> 1132099397WHT)."""
+    m = re.search(r"/([^/?#]+)\.html", url)
+    return urllib.parse.unquote(m.group(1)) if m else ""
+
+
+def product_codes(url, evidence=""):
+    """One code per link, in the same order as the links; groups (same title / duplicate listing) list every link's code."""
+    links = [x for x in str(evidence).split("\n") if x.startswith("http")]
+    return "\n".join(product_code(u) for u in links) if links else product_code(url)
+
+
 def sku_prefix(url):
     m = re.search(r"/(\d{6,})[A-Za-z\-]*\.html", url)
     return m.group(1)[:4] if m else ""
@@ -257,11 +269,11 @@ def main():
     with open(out / "tasks_by_owner.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(tasks[0].keys()) if tasks else ["owner"]); w.writeheader(); w.writerows(tasks)
     with gzip.open(out / "open_mistakes.csv.gz", "wt", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["owner", "department", "category", "issue_type", "severity", "title", "url", "evidence", "first_seen"])
+        w = csv.DictWriter(fh, fieldnames=["owner", "department", "category", "issue_type", "severity", "title", "url", "product_code", "evidence", "first_seen"])
         w.writeheader()
         for r in sorted(open_rows, key=lambda r: (r["owner"], SEV_ORDER[CATALOGUE[r["issue_type"]][1]], r["department"], r["issue_type"])):
             w.writerow({"owner": r["owner"], "department": r["department"], "category": r["category"], "issue_type": r["issue_type"],
-                        "severity": CATALOGUE[r["issue_type"]][1], "title": r["title"], "url": r["url"], "evidence": r["evidence"], "first_seen": r["first_seen"]})
+                        "severity": CATALOGUE[r["issue_type"]][1], "title": r["title"], "url": r["url"], "product_code": product_codes(r["url"], r["evidence"]), "evidence": r["evidence"], "first_seen": r["first_seen"]})
 
     # ---- history + benchmark
     per_type = collections.Counter(r["issue_type"] for r in open_rows)
