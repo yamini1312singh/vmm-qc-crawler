@@ -1,15 +1,17 @@
 issue_type,scope,rows,pages,pct_of_pages
-Placeholder / template text visible on page,product,2894,2894,66.3
-No product description,product,1230,1230,28.2
-Delisted/liquidation placeholder page is live,product,210,210,4.8
-Same title on different products,product,185,185,4.2
-Known typo on page,product,170,170,3.9
-Title: missing space / odd casing inside word,product,107,107,2.4
-Title: repeated word,product,22,22,0.5
+No product description,product,5553,5553,60.7
+Title: colour missing,product,3794,3794,41.5
+Placeholder / template text visible on page,product,3661,3661,40.0
+Title: missing space / odd casing inside word,product,468,468,5.1
+Same title on different products,product,251,251,2.7
+Delisted/liquidation placeholder page is live,product,210,210,2.3
+Known typo on page,product,188,188,2.1
+Title: repeated word,product,127,127,1.4
+Duplicate listing,product,37,37,0.4
+Single product but title says 'Pack of',product,28,28,0.3
+Country of origin missing,product,16,16,0.2
 "Title: non-standard unit (use kg, g, L, ml)",product,6,6,0.1
 Title: inconsistent capitalisation,product,5,5,0.1
-Country of origin missing,product,2,2,0.0
-Single product but title says 'Pack of',product,2,2,0.0
-Title: too long (>120 chars),product,1,1,0.0
-Title: number glued to word (e.g. 3JAR),product,1,1,0.0
+Title: too long (>120 chars),product,3,3,0.0
+Title: number glued to word (e.g. 3JAR),product,2,2,0.0
 Home screen: department tile missing,product,1,1,0.0
