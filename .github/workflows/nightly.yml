@@ -73,9 +73,22 @@ jobs:
           fi
           echo "slice=$S" >> "$GITHUB_OUTPUT"; echo "Slice $S"
 
+      - uses: actions/checkout@v4
+        with: {ref: crawl-reports, path: reports}
+
+      - name: Re-check open mistakes (so items fixed on the site are closed the next night)
+        run: |
+          python - <<'PY'
+          import csv, gzip
+          skip = {"Placeholder / template text visible on page", "Home screen: department tile missing"}
+          urls = sorted({r["url"] for r in csv.DictReader(gzip.open("reports/state/issues.csv.gz", "rt"))
+                         if r["status"] == "Open" and r["issue_type"] not in skip and "/en-in/" in r["url"] and r["url"].endswith(".html")})
+          open("recheck.txt", "w").write("\n".join(urls) + "\n"); print(len(urls), "open-mistake pages to re-check")
+          PY
+
       - name: Product pages (text and image checks)
         run: |
-          ARGS="--out vmm_qc_report.csv --workers 6 --delay 0.5 --max-minutes 310 --shard ${{ steps.slice.outputs.slice }}"
+          ARGS="--out vmm_qc_report.csv --workers 6 --delay 0.5 --max-minutes 310 --shard ${{ steps.slice.outputs.slice }} --recheck recheck.txt"
           LIMIT="${{ github.event.inputs.limit || '0' }}"
           if [ "$LIMIT" != "0" ]; then ARGS="$ARGS --limit $LIMIT"; fi
           python vmm_qc_crawler.py $ARGS

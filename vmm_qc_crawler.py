@@ -344,6 +344,7 @@ def main():
     ap.add_argument("--out", default="vmm_qc_report.csv")
     ap.add_argument("--urls", help="file with product URLs, one per line")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--recheck", help="file with extra product URLs to re-check (open mistakes), added to the shard so fixed items get closed")
     ap.add_argument("--shard", default="1/1", help="i/n: crawl every n-th URL starting at i (to split a full run)")
     ap.add_argument("--lang", default="en-in", help="en-in, hi-in, or '' for all languages")
     ap.add_argument("--delay", type=float, default=1.0)
@@ -359,6 +360,9 @@ def main():
     urls = urls[i - 1::n_sh]
     if a.limit:
         urls = urls[:a.limit]
+    if a.recheck:
+        seen = set(urls)
+        urls += [u for u in (l.strip() for l in open(a.recheck)) if u and u not in seen]
 
     titles = collections.defaultdict(list)
     buf = []
