@@ -1,0 +1,28 @@
+name: Typo sweep (one-off list)
+on:
+  workflow_dispatch:
+    inputs:
+      typo:
+        description: "Misspelling to look for"
+        default: "ingrediants"
+      depts:
+        description: "Site departments to sweep (comma separated, URL names)"
+        default: "food,personal-care,household-care,chips-and-namkeen"
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: crawl-reports, path: reports}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - run: python scripts/typo_sweep.py reports/state/titles.csv.gz typo_sweep.csv "${{ github.event.inputs.typo }}" "${{ github.event.inputs.depts }}"
+      - name: Publish
+        run: |
+          cp typo_sweep.csv reports/latest/typo_sweep.csv
+          cd reports && git config user.name "qc-bot" && git config user.email "qc-bot@users.noreply.github.com"
+          git add latest/typo_sweep.csv && git commit -qm "Typo sweep" && git push
