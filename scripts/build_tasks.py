@@ -39,6 +39,7 @@ CATALOGUE = {
     "Image looks cropped on PDP": ("Product page", "High"),
     "Image looks shabby (poor quality)": ("Product page", "Medium"),
     "Image alt text malformed (empty field / null)": ("Product page", "Low"),
+    "Title: colour missing": ("Product page", "Medium"),
     "Known typo on page": ("Product page", "Medium"),
     "Placeholder / template text visible on page": ("Product page", "Medium"),
     "PLP: tile with missing name / null text": ("Listing page", "High"),

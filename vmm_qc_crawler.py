@@ -16,7 +16,7 @@ How it works:
 Selectors are deliberately text-based because the page markup was not inspected;
 tune them against a few real pages first.
 """
-import argparse, csv, json, re, sys, time, collections
+import argparse, csv, json, re, sys, time, collections, urllib.parse
 import html as htmllib
 import requests
 from bs4 import BeautifulSoup
@@ -165,6 +165,28 @@ def title_pack_size(title):
     return None
 
 
+COLOUR_WORDS = ("black white red blue navy green yellow pink purple orange grey gray brown beige cream maroon olive teal mustard "
+                "peach lavender khaki tan gold silver rust coral turquoise burgundy magenta charcoal wine mint lilac rose copper "
+                "bronze indigo aqua ivory camel coffee denim ecru mauve fuchsia violet lemon sand stone taupe nude pista rani "
+                "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi assorted "
+                "off-white offwhite sky").split()
+COLOUR_RE = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(COLOUR_WORDS) + r")(?![a-z])")
+COLOUR_ITEM_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|belts?|footwear|shoes?|sandals?|slippers?|flip-flops?|sneakers?|boots?|loafers?)(-|$)")
+
+
+def colour_expected(url):
+    """Colour belongs in the title for fashion (Apparel), footwear, bags and belts (guideline, 2 Dec 2026)."""
+    parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
+    if len(parts) < 5:
+        return False
+    dept, cat, sub = parts[1], parts[2], parts[3]
+    if dept in ("women", "mens-fashion"):
+        return True
+    if dept == "kids-and-infants":
+        return cat != "sports-and-toys"
+    return bool(COLOUR_ITEM_SLUG.search(sub) or COLOUR_ITEM_SLUG.search(cat))
+
+
 def pack_checks(title, specs):
     """Pack wording in the title must agree with the number of units actually sold."""
     out = []
@@ -247,6 +269,8 @@ def check_page(url, html, images=False):
     brand = clean(((ld.get("brand") or {}).get("name")) if isinstance(ld.get("brand"), dict) else "")
     text = soup.get_text(" ", strip=True)
     issues = list(title_checks(title))
+    if title and colour_expected(url) and not COLOUR_RE.search(title):
+        issues.append(("Title: colour missing", title))
 
     # Placeholder / template text in visible copy
     for ph in PLACEHOLDERS:
