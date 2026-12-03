@@ -268,7 +268,8 @@ def main():
     for key, s in state.items():
         if key in detected or s["status"] != "Open":
             continue
-        if s["url"] in crawled:             # page was checked today and the mistake is gone
+        # same-title groups are recomputed over every known title each night, so a group that no longer exists is closed at once
+        if s["url"] in crawled or s["issue_type"] == "Same title on different products":   # page was checked today and the mistake is gone
             s["status"], s["fixed_on"] = "Solved", today; fixed_ct += 1
     rows = list(state.values())
     with gzip.open(out / "state" / "issues.csv.gz", "wt", newline="", encoding="utf-8") as fh:
