@@ -306,6 +306,27 @@ def main():
         hist.append({"date": today, "run_id": a.run_id, "mode": mode, "pages_crawled": len(crawled), "issue_type": t, "open_mistakes": n})
     with open(out / "state" / "history.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "run_id", "mode", "pages_crawled", "issue_type", "open_mistakes"]); w.writeheader(); w.writerows(hist)
+    # ---- progress tracker: per owner and day: opening, solved, new, closing (history kept in state/progress.csv)
+    prog_path = pathlib.Path(a.prev) / "state" / "progress.csv"
+    prog = list(csv.DictReader(open(prog_path, encoding="utf-8"))) if prog_path.exists() else []
+    prog = [r for r in prog if r["date"] != today]                      # a re-run of the same day replaces that day
+    last_close = {}
+    for r in sorted(prog, key=lambda r: r["date"]):
+        last_close[r["owner"]] = int(r["closing"])
+    owners = sorted({r["owner"] for r in rows} | set(last_close))
+    for o in owners:
+        mine = [r for r in rows if r["owner"] == o]
+        closing = sum(1 for r in mine if r["status"] == "Open")
+        new = sum(1 for r in mine if r["first_seen"] == today)
+        solved = sum(1 for r in mine if r["status"] == "Solved" and r["fixed_on"] == today)
+        opening = last_close.get(o, 0)
+        prog.append({"date": today, "owner": o, "opening": opening, "solved": solved, "new": new, "closing": closing,
+                     "other_changes": opening + new - solved - closing})   # entries dropped because a check or rule was changed
+    pf = ["date", "owner", "opening", "solved", "new", "closing", "other_changes"]
+    for dest in (out / "state" / "progress.csv", out / "progress_by_owner.csv"):
+        with open(dest, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=pf); w.writeheader(); w.writerows(sorted(prog, key=lambda r: (r["date"], r["owner"])))
+
     base_path = pathlib.Path(a.prev) / "state" / "baseline.json"
     baseline = json.load(open(base_path)) if base_path.exists() else None
     if mode == "full" and baseline is None:
