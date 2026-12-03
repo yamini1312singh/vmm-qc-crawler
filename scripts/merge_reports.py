@@ -136,6 +136,8 @@ def main(shards_dir, out_dir, prev_dir=None):
                 one_per_product.setdefault(slug(u), u)
             one_per_product = {base_code(u): u for u in sorted(one_per_product.values(), reverse=True)}
             urls = sorted(one_per_product.values())
+            if len(urls) < 2:
+                continue
             rows.append({"url": urls[0], "title": t, "issue_type": "Same title on different products",
                          "evidence": f"{len(urls)} products share this title:\n" + "\n".join(urls)})   # one entry per title, all links together
         if re.search(r"delisted|liquidation", t, re.I):
@@ -158,6 +160,8 @@ def main(shards_dir, out_dir, prev_dir=None):
                 one_per_product.setdefault(slug(u), u)
             one_per_product = {base_code(u): u for u in sorted(one_per_product.values(), reverse=True)}
             urls = sorted(one_per_product.values())
+            if len(urls) < 2:
+                continue
             dup_pages[urls[0]] = f"{len(urls)} listings of the same product (same main image and title):\n" + "\n".join(urls)
     for u, ev in dup_pages.items():                  # one entry per product, all listing links together
         rows.append({"url": u, "title": title_of.get(u, ""), "issue_type": "Duplicate listing", "evidence": ev})
