@@ -1,9 +1,9 @@
 # VMM catalogue QC: 2026-12-03
 
 - Run: 47001253170 (slice); pages checked this run: 10143 (9621 product pages)
-- Open mistakes across the site (rolling): **25505** (previous report 24977)
-- New this run: 555; solved (closed): 27; reopened: 0
-- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: +3196
+- Open mistakes across the site (rolling): **25481** (previous report 25505)
+- New this run: 0; solved (closed): 0; reopened: 0
+- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: +3172
 
 ## Open mistakes by check
 
@@ -19,7 +19,7 @@
 | Title: missing space / odd casing inside word | Product page | Medium | 468 | 493 |
 | Known typo on page | Product page | Medium | 349 | 1 |
 | Title: repeated word | Product page | Medium | 127 | 152 |
-| Single product but title says 'Pack of' | Product page | Medium | 28 | 33 |
+| Single product but title says 'Pack of' | Product page | Medium | 4 | 33 |
 
 ## Open mistakes by owner and department
 
@@ -27,5 +27,5 @@
 |---|---|---|
 | Yamini | Site-wide | 1 |
 | aman.pandey@vishalretail.co.in | Apparel | 11432 |
-| jagdish.bisht@vishalretail.co.in | General Merchandise | 12049 |
+| jagdish.bisht@vishalretail.co.in | General Merchandise | 12025 |
 | yogita.garyali@vishalretail.co.in | FMCG | 2023 |
