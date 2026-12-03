@@ -149,9 +149,14 @@ PACK_EXEMPT = re.compile(r"toys|sports|games|accessor")
 CATEGORY_EXEMPT = {"Single product but title says 'Pack of'": PACK_EXEMPT}
 
 
-def not_applicable(issue_type, url):
+PACK_ONE = re.compile(r"\b(?:pack|set|combo)\s+of\s+1\b|\(1\s*(?:pcs?|pieces)\.?\)|\b1\s*(?:pcs?|pieces)\b", re.I)
+
+
+def not_applicable(issue_type, url, title=""):
     if dept_of(url)[0] in NOT_APPLICABLE.get(issue_type, ()):
         return True
+    if issue_type == "Single product but title says 'Pack of'" and title and not PACK_ONE.search(title):
+        return True              # "Bowling Set", "Tool Kit", "Activity Pack" etc. are just names of sets
     rx = CATEGORY_EXEMPT.get(issue_type)
     if rx:
         parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
@@ -226,13 +231,13 @@ def main():
     for v in state.values():
         if v["issue_type"] in RETIRED and v["status"] == "Open":
             v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
-    for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"])]:
+    for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"], v["title"])]:
         del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
         if r["issue_type"] not in CATALOGUE or r["issue_type"] in RETIRED:
             continue
-        if not_applicable(r["issue_type"], r["url"]):
+        if not_applicable(r["issue_type"], r["url"], r["title"]):
             continue
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]

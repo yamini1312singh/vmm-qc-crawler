@@ -195,7 +195,9 @@ def pack_checks(title, specs):
     if units is None and (specs.get("no. of units") or "").strip().isdigit():
         units = int(specs["no. of units"])
     claim = title_pack_size(title)
-    if (claim == 1 or (claim == 0 and units == 1)) or re.search(r"pack of 1\b", title, re.I):
+    # Only an explicit count of 1 is a mistake. A name like "Bowling Set", "Tool Kit" or "Activity Pack" with one
+    # unit sold is simply a set (not flagged from 3 Dec 2026).
+    if claim == 1 or re.search(r"pack of 1\b", title, re.I):
         out.append(("Single product but title says 'Pack of'", f"title '{title}', {units or 1} unit"))
     return out
 
