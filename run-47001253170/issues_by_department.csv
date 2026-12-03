@@ -1,33 +1,33 @@
 department,pages_crawled,issue_type,pages_with_issue,pct_of_department
-kids-and-infants,3149,No product description,2585,82.1
-kids-and-infants,3149,Title: colour missing,2073,65.8
-kids-and-infants,3149,Placeholder / template text visible on page,585,18.6
-kids-and-infants,3149,Same title on different products,94,3.0
-kids-and-infants,3149,Title: missing space / odd casing inside word,72,2.3
-kids-and-infants,3149,Single product but title says 'Pack of',23,0.7
-kids-and-infants,3149,Title: repeated word,13,0.4
-kids-and-infants,3149,Country of origin missing,3,0.1
+kids-and-infants,3144,No product description,2585,82.2
+kids-and-infants,3144,Title: colour missing,2073,65.9
+kids-and-infants,3144,Placeholder / template text visible on page,585,18.6
+kids-and-infants,3144,Same title on different products,85,2.7
+kids-and-infants,3144,Title: missing space / odd casing inside word,72,2.3
+kids-and-infants,3144,Single product but title says 'Pack of',23,0.7
+kids-and-infants,3144,Title: repeated word,13,0.4
+kids-and-infants,3144,Country of origin missing,3,0.1
 women,2175,No product description,1478,68.0
 women,2175,Placeholder / template text visible on page,713,32.8
 women,2175,Title: colour missing,649,29.8
 women,2175,Delisted/liquidation placeholder page is live,210,9.7
-women,2175,Same title on different products,46,2.1
+women,2175,Same title on different products,42,1.9
 women,2175,Title: missing space / odd casing inside word,29,1.3
 women,2175,Single product but title says 'Pack of',1,0.0
-home-and-kitchen,1720,Placeholder / template text visible on page,1676,97.4
-home-and-kitchen,1720,Title: missing space / odd casing inside word,199,11.6
-home-and-kitchen,1720,Title: repeated word,47,2.7
-home-and-kitchen,1720,No product description,31,1.8
-home-and-kitchen,1720,Same title on different products,14,0.8
-home-and-kitchen,1720,Title: colour missing,4,0.2
-home-and-kitchen,1720,Single product but title says 'Pack of',4,0.2
-home-and-kitchen,1720,Title: too long (>120 chars),2,0.1
-home-and-kitchen,1720,Title: number glued to word (e.g. 3JAR),2,0.1
+home-and-kitchen,1718,Placeholder / template text visible on page,1676,97.6
+home-and-kitchen,1718,Title: missing space / odd casing inside word,199,11.6
+home-and-kitchen,1718,Title: repeated word,47,2.7
+home-and-kitchen,1718,No product description,31,1.8
+home-and-kitchen,1718,Same title on different products,7,0.4
+home-and-kitchen,1718,Title: colour missing,4,0.2
+home-and-kitchen,1718,Single product but title says 'Pack of',4,0.2
+home-and-kitchen,1718,Title: too long (>120 chars),2,0.1
+home-and-kitchen,1718,Title: number glued to word (e.g. 3JAR),2,0.1
 mens-fashion,1678,No product description,1335,79.6
 mens-fashion,1678,Title: colour missing,1279,76.2
 mens-fashion,1678,Placeholder / template text visible on page,441,26.3
 mens-fashion,1678,Title: missing space / odd casing inside word,126,7.5
-mens-fashion,1678,Same title on different products,44,2.6
+mens-fashion,1678,Same title on different products,43,2.6
 food,337,Placeholder / template text visible on page,269,79.8
 food,337,Known typo on page,194,57.6
 food,337,No product description,74,22.0
@@ -45,11 +45,10 @@ travel,198,Placeholder / template text visible on page,165,83.3
 travel,198,Title: colour missing,147,74.2
 travel,198,Title: missing space / odd casing inside word,39,19.7
 travel,198,Title: repeated word,6,3.0
-appliances,45,Placeholder / template text visible on page,33,73.3
-appliances,45,Country of origin missing,13,28.9
-appliances,45,Title: repeated word,5,11.1
-appliances,45,Title: number glued to word (e.g. 3JAR),1,2.2
-appliances,45,Same title on different products,1,2.2
+appliances,44,Placeholder / template text visible on page,33,75.0
+appliances,44,Country of origin missing,13,29.5
+appliances,44,Title: repeated word,5,11.4
+appliances,44,Title: number glued to word (e.g. 3JAR),1,2.3
 household-care,38,Placeholder / template text visible on page,25,65.8
 household-care,38,No product description,13,34.2
 household-care,38,Known typo on page,7,18.4
