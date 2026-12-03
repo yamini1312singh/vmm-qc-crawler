@@ -25,6 +25,10 @@ jobs:
           print("STATUS", resp.status_code, "FINAL_URL", resp.url, "REDIRECTS", [r.status_code for r in resp.history])
           _s = BeautifulSoup(raw, "lxml")
           print("TITLE", (_s.title.string if _s.title else None), "| H1", [h.get_text(" ", strip=True) for h in _s.find_all("h1")][:3])
+          d = _s.select_one("[class*=description], #description, .product-description")
+          print("DESC_ELEMENT", None if d is None else (d.name, d.get("class"), len(d.get_text(" ", strip=True)), d.get_text(" ", strip=True)[:200]))
+          print("ALL_DESC_CLASSES", [(e.name, e.get("class")) for e in _s.select("[class*=escription]")][:8])
+          print("META_DESC", (_s.find("meta", attrs={"name": "description"}) or {}).get("content", "")[:200])
           print("PRODUCT TILES", len(re.findall(r'class="[^"]*product-tile', raw)), "| CATEGORY LINKS", sorted({a["href"] for a in _s.select("a[href*='/en-in/appliances']")})[:25])
           print("RAW occurrences:", len(re.findall(p, raw, re.I)))
           for m in list(re.finditer(p, raw, re.I))[:3]:
