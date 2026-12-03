@@ -1,0 +1,35 @@
+name: Page context (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      url: {description: "Product page URL", default: ""}
+      phrase: {description: "Phrase to find", default: "within days of"}
+jobs:
+  ctx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - env:
+          U: ${{ github.event.inputs.url }}
+          P: ${{ github.event.inputs.phrase }}
+        run: |
+          python - <<'PY'
+          import os, re, requests
+          from bs4 import BeautifulSoup
+          u, p = os.environ["U"], os.environ["P"]
+          raw = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40).text
+          print("RAW occurrences:", len(re.findall(p, raw, re.I)))
+          for m in list(re.finditer(p, raw, re.I))[:3]:
+              print("RAW:", raw[max(0, m.start()-300): m.end()+300].replace("\n", " "))
+          soup = BeautifulSoup(raw, "lxml")
+          for t in soup(["script", "style", "noscript"]): t.decompose()
+          text = soup.get_text(" ", strip=True)
+          print("VISIBLE occurrences:", len(re.findall(p, text, re.I)))
+          for m in list(re.finditer(p, text, re.I))[:3]:
+              print("TEXT:", text[max(0, m.start()-200): m.end()+200])
+          for el in soup.find_all(string=re.compile(p, re.I))[:3]:
+              print("ELEMENT:", el.parent.name, el.parent.get("class"), "hidden attrs:", {k: v for k, v in el.parent.attrs.items() if k in ("hidden", "style", "aria-hidden")})
+          PY
