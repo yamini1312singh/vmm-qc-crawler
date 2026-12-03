@@ -41,6 +41,12 @@ DROP = {"Manufacturer details missing", "Delisted/liquidation placeholder page i
 BRAND_TOKENS = re.compile(r"#\w+|KitKat|iPhone|YouTube|WhatsApp")
 
 
+def base_code(u):
+    """Product code without the colour/size suffix (1132099397WHT -> 1132099397). Two URLs with the same base code are one product."""
+    m = re.match(r"\d+", u.rstrip('/').rsplit('/', 1)[-1])
+    return m.group(0) if m else slug(u)
+
+
 def slug(url):
     return url.rstrip("/").split("/")[-2]
 
@@ -122,11 +128,11 @@ def main(shards_dir, out_dir, prev_dir=None):
         by_title2[title_of[sorted(us)[0]]] = us
     by_title.update(by_title2)
     for t, us in by_title.items():
-        slugs = {slug(u) for u in us}
-        if len(slugs) > 1 and not re.search(r"delisted|liquidation", t, re.I):   # same slug = colour/size variants of one product (normal)
+        slugs = {base_code(u) for u in us}
+        if len(slugs) > 1 and not re.search(r"delisted|liquidation", t, re.I):   # same base product code = colour/size variants or old/new URLs of ONE product (normal)
             one_per_product = {}
             for u in sorted(us):
-                one_per_product.setdefault(slug(u), u)
+                one_per_product.setdefault(base_code(u), u)
             urls = sorted(one_per_product.values())
             rows.append({"url": urls[0], "title": t, "issue_type": "Same title on different products",
                          "evidence": f"{len(urls)} products share this title:\n" + "\n".join(urls)})   # one entry per title, all links together
@@ -143,11 +149,11 @@ def main(shards_dir, out_dir, prev_dir=None):
             groups[("img", p["img"], p.get("title", ""))].add(u)
     dup_pages = {}
     for key, us in groups.items():
-        slugs = {slug(u) for u in us}
+        slugs = {base_code(u) for u in us}
         if len(slugs) > 1:
             one_per_product = {}
             for u in sorted(us):
-                one_per_product.setdefault(slug(u), u)
+                one_per_product.setdefault(base_code(u), u)
             urls = sorted(one_per_product.values())
             dup_pages[urls[0]] = f"{len(urls)} listings of the same product (same main image and title):\n" + "\n".join(urls)
     for u, ev in dup_pages.items():                  # one entry per product, all listing links together
