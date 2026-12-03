@@ -27,7 +27,7 @@ HEADERS = {"User-Agent": "VMM-internal-QC-bot/0.1 (contact: catalogue-qc)"}
 DIMENSION_CATEGORIES = {"home-furnishing", "home-organization-and-d%c3%a9cor", "home-organization-and-decor", "cleaning-and-bath", "kitchenware", "tableware-and-dinnerware"}
 DIMENSION_SKIP = r"\d(\.\d+)?\s?(ml|l|ltr|litre|liter|kg|g|gm)\b|candle|\bpens?\b|pencil|refill|sharpener|battery|batteries"
 MAKER_WORDS = r"manufactur|importer|imported by|brand owner|marketed by|marketer|packed by|packer|distributed by|made by"
-PLACEHOLDERS = ["Lorem ipsum", "within days of", "Privacy Privacy"]   # "Modal Title" and alt-text placeholders are not visible to shoppers
+PLACEHOLDERS = ["Lorem ipsum", "Privacy Privacy"]   # "within days of" removed 3 Dec 2026: the number is filled in by the browser (empty <span class="return-window"> in the page source), shoppers see it   # "Modal Title" and alt-text placeholders are not visible to shoppers
 KNOWN_TYPOS = {"handkercheif": "handkerchief", "ingrediants": "ingredients",
                "quaranteed": "guaranteed", "ratten": "rattan", "vishalmegamarket": "vishalmegamart"}
 COLOUR_WORDS = ["Black", "White", "Off White", "Navy Blue", "Blue", "Light Blue", "Dark Blue", "Mid Blue",
@@ -165,12 +165,12 @@ def title_pack_size(title):
     return None
 
 
-COLOUR_WORDS = ("black white red blue navy green yellow pink purple orange grey gray brown beige cream maroon olive teal mustard "
+TITLE_COLOUR_WORDS = ("black white red blue navy green yellow pink purple orange grey gray brown beige cream maroon olive teal mustard "
                 "peach lavender khaki tan gold silver rust coral turquoise burgundy magenta charcoal wine mint lilac rose copper "
                 "bronze indigo aqua ivory camel coffee denim ecru mauve fuchsia violet lemon sand stone taupe nude pista rani "
                 "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi assorted "
                 "off-white offwhite sky").split()
-COLOUR_RE = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(COLOUR_WORDS) + r")(?![a-z])")
+COLOUR_RE = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(TITLE_COLOUR_WORDS) + r")(?![a-z])")
 COLOUR_ITEM_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|belts?|footwear|shoes?|sandals?|slippers?|flip-flops?|sneakers?|boots?|loafers?)(-|$)")
 
 

@@ -231,13 +231,16 @@ def main():
     for v in state.values():
         if v["issue_type"] in RETIRED and v["status"] == "Open":
             v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
-    for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"], v["title"])]:
+    for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"], v["title"])
+              or (v["issue_type"] == "Placeholder / template text visible on page" and v["evidence"].strip().lower() == "within days of")]:
         del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
         if r["issue_type"] not in CATALOGUE or r["issue_type"] in RETIRED:
             continue
         if not_applicable(r["issue_type"], r["url"], r["title"]):
+            continue
+        if r["issue_type"] == "Placeholder / template text visible on page" and r["evidence"].strip().lower() == "within days of":
             continue
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
