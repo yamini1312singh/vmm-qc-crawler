@@ -1,0 +1,82 @@
+department,pages_crawled,issue_type,pages_with_issue,pct_of_department
+kids-and-infants,3155,No product description,2585,81.9
+kids-and-infants,3155,Title: colour missing,2073,65.7
+kids-and-infants,3155,Placeholder / template text visible on page,585,18.5
+kids-and-infants,3155,Same title on different products,108,3.4
+kids-and-infants,3155,Title: missing space / odd casing inside word,72,2.3
+kids-and-infants,3155,Single product but title says 'Pack of',23,0.7
+kids-and-infants,3155,Duplicate listing,16,0.5
+kids-and-infants,3155,Title: repeated word,13,0.4
+kids-and-infants,3155,Country of origin missing,3,0.1
+women,2175,No product description,1478,68.0
+women,2175,Placeholder / template text visible on page,713,32.8
+women,2175,Title: colour missing,649,29.8
+women,2175,Delisted/liquidation placeholder page is live,210,9.7
+women,2175,Same title on different products,48,2.2
+women,2175,Title: missing space / odd casing inside word,29,1.3
+women,2175,Single product but title says 'Pack of',1,0.0
+women,2175,Duplicate listing,1,0.0
+home-and-kitchen,1725,Placeholder / template text visible on page,1676,97.2
+home-and-kitchen,1725,Title: missing space / odd casing inside word,199,11.5
+home-and-kitchen,1725,Title: repeated word,47,2.7
+home-and-kitchen,1725,Same title on different products,32,1.9
+home-and-kitchen,1725,No product description,31,1.8
+home-and-kitchen,1725,Title: colour missing,4,0.2
+home-and-kitchen,1725,Single product but title says 'Pack of',4,0.2
+home-and-kitchen,1725,Title: too long (>120 chars),2,0.1
+home-and-kitchen,1725,Title: number glued to word (e.g. 3JAR),2,0.1
+mens-fashion,1678,No product description,1335,79.6
+mens-fashion,1678,Title: colour missing,1279,76.2
+mens-fashion,1678,Placeholder / template text visible on page,441,26.3
+mens-fashion,1678,Title: missing space / odd casing inside word,126,7.5
+mens-fashion,1678,Same title on different products,45,2.7
+food,337,Placeholder / template text visible on page,269,79.8
+food,337,Known typo on page,194,57.6
+food,337,No product description,74,22.0
+food,337,Title: repeated word,33,9.8
+food,337,Title: missing space / odd casing inside word,1,0.3
+personal-care,234,Placeholder / template text visible on page,188,80.3
+personal-care,234,Known typo on page,125,53.4
+personal-care,234,No product description,59,25.2
+personal-care,234,Title: repeated word,17,7.3
+personal-care,234,Title: inconsistent capitalisation,4,1.7
+personal-care,234,"Title: non-standard unit (use kg, g, L, ml)",4,1.7
+personal-care,234,Title: missing space / odd casing inside word,2,0.9
+personal-care,234,Same title on different products,1,0.4
+travel,198,Placeholder / template text visible on page,165,83.3
+travel,198,Title: colour missing,147,74.2
+travel,198,Title: missing space / odd casing inside word,39,19.7
+travel,198,Title: repeated word,6,3.0
+appliances,56,Placeholder / template text visible on page,33,58.9
+appliances,56,Same title on different products,14,25.0
+appliances,56,Country of origin missing,13,23.2
+appliances,56,Title: repeated word,5,8.9
+appliances,56,Title: number glued to word (e.g. 3JAR),1,1.8
+household-care,38,Placeholder / template text visible on page,25,65.8
+household-care,38,No product description,13,34.2
+household-care,38,Known typo on page,7,18.4
+household-care,38,Title: repeated word,4,10.5
+household-care,38,Same title on different products,1,2.6
+chips-and-namkeen,7,Placeholder / template text visible on page,7,100.0
+chips-and-namkeen,7,Known typo on page,6,85.7
+chips-and-namkeen,7,No product description,2,28.6
+quick-bites,7,Placeholder / template text visible on page,7,100.0
+quick-bites,7,Known typo on page,7,100.0
+quick-bites,7,No product description,1,14.3
+flat-deals,6,Placeholder / template text visible on page,6,100.0
+flat-deals,6,Known typo on page,5,83.3
+flat-deals,6,No product description,2,33.3
+flat-deals,6,Title: repeated word,1,16.7
+biscuits,5,Known typo on page,5,100.0
+biscuits,5,Placeholder / template text visible on page,3,60.0
+biscuits,5,No product description,1,20.0
+biscuits,5,Title: repeated word,1,20.0
+gifts-for-sister,2,Placeholder / template text visible on page,2,100.0
+gifts-for-sister,2,No product description,2,100.0
+black-tie-mens-socks-pack-of-3,2,Placeholder / template text visible on page,2,100.0
+black-tie-mens-socks-pack-of-3,2,No product description,2,100.0
+secret-discounts,1,Placeholder / template text visible on page,1,100.0
+home-beautiful-plain-kids-n95-face-mask,1,Placeholder / template text visible on page,1,100.0
+blue-polyester-duffle-bag,1,Same title on different products,1,100.0
+light-green-polyester-duffle-bag,1,Same title on different products,1,100.0
+unknown,1,Home screen: department tile missing,1,100.0
