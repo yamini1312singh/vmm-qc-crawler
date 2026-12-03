@@ -1,9 +1,9 @@
 # VMM catalogue QC: 2026-12-03
 
 - Run: 47001253170 (slice); pages checked this run: 10143 (9621 product pages)
-- Open mistakes across the site (rolling): **25477** (previous report 25481)
+- Open mistakes across the site (rolling): **10781** (previous report 25477)
 - New this run: 0; solved (closed): 0; reopened: 0
-- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: +3168
+- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -11528
 
 ## Open mistakes by check
 
@@ -13,7 +13,6 @@
 | Duplicate listing | Product page | High | 17 | 1 |
 | Country of origin missing | Product page | High | 16 | 17 |
 | Home screen: department tile missing | Home screen | High | 1 | 1 |
-| Placeholder / template text visible on page | Product page | Medium | 14696 | 14654 |
 | No product description | Product page | Medium | 5400 | 6216 |
 | Title: colour missing | Product page | Medium | 4152 | 0 |
 | Title: missing space / odd casing inside word | Product page | Medium | 468 | 493 |
@@ -25,6 +24,6 @@
 | Owner | Department | Open |
 |---|---|---|
 | Yamini | Site-wide | 1 |
-| aman.pandey@vishalretail.co.in | Apparel | 11432 |
-| jagdish.bisht@vishalretail.co.in | General Merchandise | 12021 |
-| yogita.garyali@vishalretail.co.in | FMCG | 2023 |
+| aman.pandey@vishalretail.co.in | Apparel | 9434 |
+| jagdish.bisht@vishalretail.co.in | General Merchandise | 936 |
+| yogita.garyali@vishalretail.co.in | FMCG | 410 |
