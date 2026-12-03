@@ -310,6 +310,9 @@ def main():
     prog_path = pathlib.Path(a.prev) / "state" / "progress.csv"
     prog = list(csv.DictReader(open(prog_path, encoding="utf-8"))) if prog_path.exists() else []
     prog = [r for r in prog if r["date"] != today]                      # a re-run of the same day replaces that day
+    # one-time fixes (a typo or template text that is corrected once for the whole site) are not part of the daily counts
+    ONE_TIME = {"Known typo on page", "Placeholder / template text visible on page"}
+    all_rows, rows = rows, [r for r in rows if r["issue_type"] not in ONE_TIME]
     last_close = {}
     for r in sorted(prog, key=lambda r: r["date"]):
         last_close[r["owner"]] = int(r["closing"])
@@ -322,11 +325,24 @@ def main():
         opening = last_close.get(o, 0)
         prog.append({"date": today, "owner": o, "opening": opening, "solved": solved, "new": new, "closing": closing,
                      "other_changes": opening + new - solved - closing})   # entries dropped because a check or rule was changed
+    rows = all_rows
     pf = ["date", "owner", "opening", "solved", "new", "closing", "other_changes"]
     for dest in (out / "state" / "progress.csv", out / "progress_by_owner.csv"):
         with open(dest, "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=pf); w.writeheader(); w.writerows(sorted(prog, key=lambda r: (r["date"], r["owner"])))
 
+    with open(out / "open_by_owner_and_check.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["owner", "check", "open_issues"])
+        for (o, t), n in sorted(collections.Counter((r["owner"], r["issue_type"]) for r in open_rows if r["issue_type"] not in ONE_TIME).items()):
+            w.writerow([o, t, n])
+    with open(out / "one_time_fixes.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["fix_once", "check", "pages_affected", "owner", "first_seen"])
+        ot = collections.defaultdict(list)
+        for r in open_rows:
+            if r["issue_type"] in ONE_TIME:
+                ot[(r["issue_type"], r["evidence"].strip())].append(r)
+        for (t, ev), rs in sorted(ot.items()):
+            w.writerow([ev, t, len(rs), rs[0]["owner"], min(x["first_seen"] for x in rs)])
     base_path = pathlib.Path(a.prev) / "state" / "baseline.json"
     baseline = json.load(open(base_path)) if base_path.exists() else None
     if mode == "full" and baseline is None:
