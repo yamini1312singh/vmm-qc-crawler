@@ -144,6 +144,20 @@ def gm_by_subcategory(url):
     parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
     return len(parts) >= 5 and bool(GM_PRODUCT_SLUG.search(parts[3]))      # /en-in/<dept>/<category>/<sub-category>/<product>.html
 
+# 'Pack of' wording is normal for sets in these categories (bowling set, fishing set, accessories): not a mistake (3 Dec 2026)
+PACK_EXEMPT = re.compile(r"toys|sports|games|accessor")
+CATEGORY_EXEMPT = {"Single product but title says 'Pack of'": PACK_EXEMPT}
+
+
+def not_applicable(issue_type, url):
+    if dept_of(url)[0] in NOT_APPLICABLE.get(issue_type, ()):
+        return True
+    rx = CATEGORY_EXEMPT.get(issue_type)
+    if rx:
+        parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
+        return bool(rx.search("/".join(parts[2:4])))
+    return False
+
 
 def dept_of(url):
     d, c = parse(url)
@@ -212,14 +226,13 @@ def main():
     for v in state.values():
         if v["issue_type"] in RETIRED and v["status"] == "Open":
             v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
-    for k in [k for k, v in state.items() if v["issue_type"] in NOT_APPLICABLE
-              and dept_of(v["url"])[0] in NOT_APPLICABLE[v["issue_type"]]]:
+    for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"])]:
         del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
         if r["issue_type"] not in CATALOGUE or r["issue_type"] in RETIRED:
             continue
-        if dept_of(r["url"])[0] in NOT_APPLICABLE.get(r["issue_type"], ()):
+        if not_applicable(r["issue_type"], r["url"]):
             continue
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
