@@ -20,7 +20,12 @@ jobs:
           import os, re, requests
           from bs4 import BeautifulSoup
           u, p = os.environ["U"], os.environ["P"]
-          raw = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40).text
+          resp = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40)
+          raw = resp.text
+          print("STATUS", resp.status_code, "FINAL_URL", resp.url, "REDIRECTS", [r.status_code for r in resp.history])
+          _s = BeautifulSoup(raw, "lxml")
+          print("TITLE", (_s.title.string if _s.title else None), "| H1", [h.get_text(" ", strip=True) for h in _s.find_all("h1")][:3])
+          print("PRODUCT TILES", len(re.findall(r'class="[^"]*product-tile', raw)), "| CATEGORY LINKS", sorted({a["href"] for a in _s.select("a[href*='/en-in/appliances']")})[:25])
           print("RAW occurrences:", len(re.findall(p, raw, re.I)))
           for m in list(re.finditer(p, raw, re.I))[:3]:
               print("RAW:", raw[max(0, m.start()-300): m.end()+300].replace("\n", " "))
