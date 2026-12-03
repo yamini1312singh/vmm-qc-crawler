@@ -72,7 +72,7 @@ def main():
     # C02: department tiles
     found = {}
     for an in anchors:
-        m = re.fullmatch(re.escape(BASE) + r"/en-in/([a-z\-]+)/?", an["h"])
+        m = re.fullmatch(re.escape(BASE) + r"/en-in/([a-z\-]+?)(?:-\d+)?/?", an["h"])      # Appliances lives at /appliances-1/ (301 from /appliances/)
         if m and m.group(1) in DEPTS and an["t"] and not an["header"] and not an["footer"]:
             found[m.group(1)] = an["t"]
     missing = [DEPTS[d] for d in DEPTS if d not in found]

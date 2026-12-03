@@ -232,7 +232,8 @@ def main():
         if v["issue_type"] in RETIRED and v["status"] == "Open":
             v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
     for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"], v["title"])
-              or (v["issue_type"] == "Placeholder / template text visible on page" and v["evidence"].strip().lower() == "within days of")]:
+              or (v["issue_type"] == "Placeholder / template text visible on page" and v["evidence"].strip().lower() == "within days of")
+              or (v["issue_type"] == "Home screen: department tile missing" and v["evidence"].strip().lower() == "missing: appliances")]:
         del state[k]                                    # drop entries recorded before this rule existed
     detected = {}
     for r in issues:
@@ -242,6 +243,8 @@ def main():
             continue
         if r["issue_type"] == "Placeholder / template text visible on page" and r["evidence"].strip().lower() == "within days of":
             continue
+        if r["issue_type"] == "Home screen: department tile missing" and r["evidence"].strip().lower() == "missing: appliances":
+            continue                # the Appliances page is /appliances-1/ (301 from /appliances/): not a missing tile
         key = hashlib.sha1(f"{r['url']}|{r['issue_type']}".encode()).hexdigest()[:12] if r["scope"] == "product" \
             else hashlib.sha1(f"template|{r['issue_type']}".encode()).hexdigest()[:12]
         detected.setdefault(key, r)
