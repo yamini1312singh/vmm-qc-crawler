@@ -1,8 +1,8 @@
 # VMM catalogue QC: 2026-12-03
 
 - Run: 47001253170 (slice); pages checked this run: 10143 (9621 product pages)
-- Open mistakes across the site (rolling): **10694** (previous report 10716)
-- New this run: 0; solved (closed): 22; reopened: 0
+- Open mistakes across the site (rolling): **10694** (previous report 10694)
+- New this run: 0; solved (closed): 0; reopened: 0
 - Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -11615
 
 ## Open mistakes by check
