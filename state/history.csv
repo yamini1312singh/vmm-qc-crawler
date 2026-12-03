@@ -211,3 +211,11 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
 2026-12-03,47001253170,slice,10143,Known typo on page,349
 2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,1678
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
