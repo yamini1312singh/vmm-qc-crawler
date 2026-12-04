@@ -138,7 +138,28 @@ def build_sku_map(urls):
 
 # Standing rule (1 Dec 2026): every type of bag and every hair accessory belongs to General Merchandise (owner: Jagdish),
 # wherever the site files it (Women / Men / Kids accessories, Travel ...)
-GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories|belts?)(-|$)")
+GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories|belts?|sunglasses|caps?|hats?)(-|$)")
+
+
+PT_FIX = {"tshirts": "T-shirts", "tshirt": "T-shirt", "handkercheif": "handkerchief"}
+PT_KEYWORDS = [("sunglass", "Sunglasses"), ("handkerchief", "Handkerchief"), ("hanky", "Handkerchief"), ("socks", "Socks"), ("backpack", "Backpack"),
+               ("clutch", "Clutch bag"), ("pouch", "Pouch"), ("trolley", "Trolley bag"), ("bag", "Bag"), ("belt", "Belt"), ("wallet", "Wallet"),
+               ("tie", "Tie"), ("sipper", "Sipper"), ("sandal", "Sandals"), ("t-shirt", "T-shirt"), ("jeans", "Jeans"), ("cap", "Cap"), ("hat", "Hat"), ("boxer", "Boxers"), ("bra", "Bra"), ("walker", "Baby walker"), ("ladle", "Ladle"), ("scrub", "Body scrub"), ("soap dish", "Soap dish")]
+
+
+def product_type(url, title=""):
+    """Product type: the sub-category of the product (e.g. T-shirts, Socks, Jeans); for products listed straight under a category it is read from the title."""
+    parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
+    if len(parts) >= 6:
+        slug = urllib.parse.unquote(parts[3]).replace("t-shirt", "tshirt")
+        words = [PT_FIX.get(w, w) for w in slug.replace("-", " ").split()]
+        s = " ".join(words)
+        return s[:1].upper() + s[1:]
+    low = (title or "").lower()
+    for k, v in PT_KEYWORDS:
+        if re.search(r"(?<![a-z])" + k, low):
+            return v
+    return "Other"
 
 
 def gm_by_subcategory(url):
@@ -312,7 +333,7 @@ def main():
 
     def add_product(code, link, r, note):
         e = prod.setdefault(code, {"owner": r["owner"], "department": r["department"], "category": r["category"],
-                                   "product_code": code, "title": r["title"], "link": link, "issues": [], "sev": "Low"})
+                                   "product_code": code, "title": r["title"], "link": link, "ptype": product_type(link, r["title"]), "issues": [], "sev": "Low"})
         if note not in e["issues"]:
             e["issues"].append(note)
         if SEV_ORDER[CATALOGUE[r["issue_type"]][1]] < SEV_ORDER[e["sev"]]:
@@ -331,9 +352,9 @@ def main():
             add_product(code, r["url"], r, r["issue_type"] + (f": {ev}" if ev and not ev.startswith("http") and len(ev) < 120 else ""))
     with gzip.open(out / "open_by_product.csv.gz", "wt", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["Owner", "Department", "Category", "Product code", "Title", "Link", "No. of issues", "Issues"])
-        for e in sorted(prod.values(), key=lambda e: (e["owner"], SEV_ORDER[e["sev"]], e["department"], e["category"], e["product_code"])):
-            w.writerow([e["owner"], e["department"], e["category"], e["product_code"], e["title"], e["link"], len(e["issues"]),
+        w.writerow(["Owner", "Department", "Product type", "Product code", "Title", "Link", "No. of issues", "Issues"])
+        for e in sorted(prod.values(), key=lambda e: (e["owner"], SEV_ORDER[e["sev"]], e["department"], e["ptype"], e["product_code"])):
+            w.writerow([e["owner"], e["department"], e["ptype"], e["product_code"], e["title"], e["link"], len(e["issues"]),
                         "\n".join(f"{i}. {t}" for i, t in enumerate(e["issues"], 1))])
 
     # ---- history + benchmark
