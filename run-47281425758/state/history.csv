@@ -317,3 +317,10 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-12-04,47281425758,full,21698,Known typo on page,905
 2026-12-04,47281425758,full,21698,Title: colour missing,4458
 2026-12-04,47281425758,full,21698,Title: colour written but colour is 'Assorted',69
+2026-12-04,47281425758,full,21698,No product description,5476
+2026-12-04,47281425758,full,21698,Title: repeated word,129
+2026-12-04,47281425758,full,21698,Title: missing space / odd casing inside word,468
+2026-12-04,47281425758,full,21698,Country of origin missing,16
+2026-12-04,47281425758,full,21698,Same title on different products,191
+2026-12-04,47281425758,full,21698,Known typo on page,905
+2026-12-04,47281425758,full,21698,Title: colour missing,4458
