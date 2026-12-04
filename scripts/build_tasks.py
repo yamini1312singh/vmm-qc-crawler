@@ -40,7 +40,7 @@ CATALOGUE = {
     "Image looks shabby (poor quality)": ("Product page", "Medium"),
     "Image alt text malformed (empty field / null)": ("Product page", "Low"),
     "Title: colour missing": ("Product page", "Medium"),
-    "Title: 'Assorted' written as colour": ("Product page", "Medium"),
+    "Title: colour written but colour is 'Assorted'": ("Product page", "Medium"),
     "Known typo on page": ("Product page", "Medium"),
     "Placeholder / template text visible on page": ("Product page", "Medium"),
     "PLP: tile with missing name / null text": ("Listing page", "High"),
@@ -138,7 +138,7 @@ def build_sku_map(urls):
 
 # Standing rule (1 Dec 2026): every type of bag and every hair accessory belongs to General Merchandise (owner: Jagdish),
 # wherever the site files it (Women / Men / Kids accessories, Travel ...)
-GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories)(-|$)")
+GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories|belts?)(-|$)")
 
 
 def gm_by_subcategory(url):
@@ -235,6 +235,7 @@ def main():
         if v["issue_type"] in RETIRED and v["status"] == "Open":
             v["status"], v["fixed_on"] = "Solved", today; retired_ct += 1   # check removed by request: counted as solved
     for k in [k for k, v in state.items() if not_applicable(v["issue_type"], v["url"], v["title"])
+              or v["issue_type"] == "Title: 'Assorted' written as colour"
               or (v["issue_type"] == "Placeholder / template text visible on page" and v["evidence"].strip().lower() == "within days of")
               or (v["issue_type"] == "Home screen: department tile missing" and v["evidence"].strip().lower() == "missing: appliances")]:
         del state[k]                                    # drop entries recorded before this rule existed

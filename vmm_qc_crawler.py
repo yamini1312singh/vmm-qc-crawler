@@ -288,12 +288,11 @@ def check_page(url, html, images=False):
     base_labels = text + " " + " ".join(page_specs(soup, []))
     variants = variant_jsons(raw_soup) if not re.search(r"Country of origin", base_labels, re.I) else []
     specs = page_specs(soup, variants)
-    # Colour in title (Apparel, footwear, bags, belts). If the colour is 'Assorted' the title must NOT carry a colour (4 Dec 2026)
-    col_vals = " ".join(str(v) for k, v in specs.items() if k in ("colour", "color", "colors", "colours")) + " " + (selected_colour or "")
+    # Colour in title (Apparel, footwear, bags, belts). If the swatch under 'SELECT COLOR' says 'Assorted', the title must NOT carry a colour name (4 Dec 2026)
     if title and colour_expected(url):
-        if re.search(r"assorted", col_vals, re.I):
-            if re.search(r"\bassorted\b", title, re.I):
-                issues.append(("Title: 'Assorted' written as colour", title))
+        if re.search(r"assorted", selected_colour or "", re.I):
+            if COLOUR_RE.search(title):
+                issues.append(("Title: colour written but colour is 'Assorted'", title))
         elif not COLOUR_RE.search(title):
             issues.append(("Title: colour missing", title))
     vtext = " ".join(specs)

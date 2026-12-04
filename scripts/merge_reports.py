@@ -152,13 +152,19 @@ def main(shards_dir, out_dir, prev_dir=None):
     known_prints = {}
     if pp.exists():
         with gzip.open(pp, "rt", encoding="utf-8", newline="") as fh:
-            known_prints = {r["url"]: {"img": r["img"], "title": r["title"]} for r in csv.DictReader(fh)}
+            known_prints = {r["url"]: {"img": r["img"], "title": r["title"], "colour": r.get("colour", "")} for r in csv.DictReader(fh)}
     for u, p in prints.items():
-        known_prints[u] = {"img": p.get("img", ""), "title": p.get("title", "")}
+        known_prints[u] = {"img": p.get("img", ""), "title": p.get("title", ""), "colour": p.get("colour", "")}
     with gzip.open(out / "state" / "prints.csv.gz", "wt", encoding="utf-8", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["url", "img", "title"])
+        w = csv.writer(fh); w.writerow(["url", "img", "title", "colour"])
         for u, p in sorted(known_prints.items()):
-            w.writerow([u, p["img"], p["title"]])
+            w.writerow([u, p["img"], p["title"], p.get("colour", "")])
+    # every product whose swatch under SELECT COLOR says Assorted (for checking that its title carries no colour name)
+    with open(out / "assorted_colour_products.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["url", "title", "swatch_colour"])
+        for u, p in sorted(known_prints.items()):
+            if re.search(r"assorted", p.get("colour", ""), re.I):
+                w.writerow([u, p["title"], p["colour"]])
     groups = collections.defaultdict(set)
     for u, p in known_prints.items():
         if p.get("img"):
