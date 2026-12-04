@@ -190,6 +190,8 @@ def colour_expected(url):
     if len(parts) < 5:
         return False
     dept, cat, sub = parts[1], parts[2], parts[3]
+    if re.search(r"sipper|shaker|walker|rainwear|umbrella", "/".join(parts[3:5])):
+        return False                      # sippers, shakers, baby walkers, rainwear, umbrellas: colour not required (4 Dec 2026)
     if re.search(r"hair", "/".join(parts[2:4])):
         return False                      # hair accessories (combs, clips): colour not required (4 Dec 2026)
     if dept in ("women", "mens-fashion"):

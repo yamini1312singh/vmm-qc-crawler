@@ -141,6 +141,12 @@ def build_sku_map(urls):
 GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories|belts?|sunglasses|caps?|hats?)(-|$)")
 
 
+# Standing rule (4 Dec 2026): baby sippers and shakers, baby walkers, sippers, rainwear, umbrellas move from Apparel to General Merchandise (Jagdish).
+# Colour in the title is not required for them.
+GM_MOVED_SUB = re.compile(r"sipper|shaker|walker|rainwear|umbrella")
+GM_MOVED_SLUG = re.compile(r"sipper|shaker|walker|rainwear|umbrella")
+
+
 PT_FIX = {"tshirts": "T-shirts", "tshirt": "T-shirt", "handkercheif": "handkerchief"}
 PT_KEYWORDS = [("sunglass", "Sunglasses"), ("handkerchief", "Handkerchief"), ("hanky", "Handkerchief"), ("socks", "Socks"), ("backpack", "Backpack"),
                ("clutch", "Clutch bag"), ("pouch", "Pouch"), ("trolley", "Trolley bag"), ("bag", "Bag"), ("belt", "Belt"), ("wallet", "Wallet"),
@@ -151,6 +157,9 @@ def product_type(url, title=""):
     """Product type: the sub-category of the product (e.g. T-shirts, Socks, Jeans); for products listed straight under a category it is read from the title."""
     parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
     if len(parts) >= 6:
+        for k, v in (("sipper", "Sipper"), ("shaker", "Shaker"), ("walker", "Baby walker")):
+            if k in urllib.parse.unquote(parts[4]).lower() and parts[3].startswith("baby-accessories"):
+                return v
         slug = urllib.parse.unquote(parts[3]).replace("t-shirt", "tshirt")
         words = [PT_FIX.get(w, w) for w in slug.replace("-", " ").split()]
         s = " ".join(words)
@@ -164,7 +173,11 @@ def product_type(url, title=""):
 
 def gm_by_subcategory(url):
     parts = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
-    return len(parts) >= 5 and bool(GM_PRODUCT_SLUG.search(parts[3]))      # /en-in/<dept>/<category>/<sub-category>/<product>.html
+    if len(parts) < 5:
+        return False
+    # /en-in/<dept>/<category>/<sub-category>/<product>.html
+    return bool(GM_PRODUCT_SLUG.search(parts[3]) or GM_MOVED_SUB.search(parts[3])
+                or (parts[3].startswith("baby-accessories") and len(parts) >= 6 and GM_MOVED_SLUG.search(parts[4])))
 
 # 'Pack of' wording is normal for sets in these categories (bowling set, fishing set, accessories): not a mistake (3 Dec 2026)
 PACK_EXEMPT = re.compile(r"toys|sports|games|accessor")
@@ -183,6 +196,8 @@ _COLOUR_ANY = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(_CW) + r")(?![a-z])")
 
 
 def not_applicable(issue_type, url, title=""):
+    if issue_type.startswith("Title: colour") and re.search(r"sipper|shaker|walker|rainwear|umbrella", "/".join(urllib.parse.urlparse(url).path.split("/")[3:6])):
+        return True              # baby sippers/shakers/walkers, rainwear, umbrellas: colour not required (4 Dec 2026)
     if issue_type == "Title: colour missing" and re.search(r"hair", "/".join(urllib.parse.urlparse(url).path.split("/")[3:5])):
         return True              # hair accessories: colour not required (4 Dec 2026)
     if dept_of(url)[0] in NOT_APPLICABLE.get(issue_type, ()):
