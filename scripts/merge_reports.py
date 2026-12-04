@@ -147,8 +147,20 @@ def main(shards_dir, out_dir, prev_dir=None):
 
     # Duplicate listings: different products (different URL slug) with the same primary image file,
     # Colour/size variants of one product share a slug and are ignored.
-    groups = collections.defaultdict(set)
+    # fingerprints are remembered between nights (state/prints.csv.gz) so the check covers the whole site, not just tonight's slice
+    pp = pathlib.Path(prev_dir or "nope") / "state" / "prints.csv.gz"
+    known_prints = {}
+    if pp.exists():
+        with gzip.open(pp, "rt", encoding="utf-8", newline="") as fh:
+            known_prints = {r["url"]: {"img": r["img"], "title": r["title"]} for r in csv.DictReader(fh)}
     for u, p in prints.items():
+        known_prints[u] = {"img": p.get("img", ""), "title": p.get("title", "")}
+    with gzip.open(out / "state" / "prints.csv.gz", "wt", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["url", "img", "title"])
+        for u, p in sorted(known_prints.items()):
+            w.writerow([u, p["img"], p["title"]])
+    groups = collections.defaultdict(set)
+    for u, p in known_prints.items():
         if p.get("img"):
             groups[("img", p["img"], p.get("title", ""))].add(u)
     dup_pages = {}

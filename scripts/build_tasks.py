@@ -301,6 +301,37 @@ def main():
             w.writerow({"owner": r["owner"], "department": r["department"], "category": r["category"], "issue_type": r["issue_type"],
                         "severity": CATALOGUE[r["issue_type"]][1], "title": r["title"], "url": r["url"], "product_code": product_codes(r["url"], r["evidence"]), "evidence": r["evidence"], "first_seen": r["first_seen"]})
 
+    # ---- one row per product ID: every open issue of that product merged (no first-seen column)
+    ONE_TIME_TYPES = {"Known typo on page", "Placeholder / template text visible on page"}
+    ONE_TIME = ONE_TIME_TYPES
+    prod = collections.OrderedDict()
+
+    def add_product(code, link, r, note):
+        e = prod.setdefault(code, {"owner": r["owner"], "department": r["department"], "category": r["category"],
+                                   "product_code": code, "title": r["title"], "link": link, "issues": [], "sev": "Low"})
+        if note not in e["issues"]:
+            e["issues"].append(note)
+        if SEV_ORDER[CATALOGUE[r["issue_type"]][1]] < SEV_ORDER[e["sev"]]:
+            e["sev"] = CATALOGUE[r["issue_type"]][1]
+    for r in sorted(open_rows, key=lambda r: (r["owner"], r["department"], r["issue_type"])):
+        if r["issue_type"] in ONE_TIME_TYPES:
+            continue                                   # one-time fixes are listed separately
+        links = [x for x in str(r["evidence"]).split("\n") if x.startswith("http")]
+        if r["issue_type"] in ("Same title on different products", "Duplicate listing") and links:
+            for u in links:
+                others = ", ".join(product_code(x) for x in links if x != u)
+                add_product(product_code(u), u, r, f"{r['issue_type']} (also: {others})")
+        else:
+            code = product_code(r["url"]) or "SITE-WIDE: " + r["issue_type"]
+            ev = str(r["evidence"]).split("\n")[0].strip()
+            add_product(code, r["url"], r, r["issue_type"] + (f": {ev}" if ev and not ev.startswith("http") and len(ev) < 120 else ""))
+    with gzip.open(out / "open_by_product.csv.gz", "wt", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Owner", "Department", "Category", "Product code", "Title", "Link", "No. of issues", "Issues"])
+        for e in sorted(prod.values(), key=lambda e: (e["owner"], SEV_ORDER[e["sev"]], e["department"], e["category"], e["product_code"])):
+            w.writerow([e["owner"], e["department"], e["category"], e["product_code"], e["title"], e["link"], len(e["issues"]),
+                        "\n".join(f"{i}. {t}" for i, t in enumerate(e["issues"], 1))])
+
     # ---- history + benchmark
     per_type = collections.Counter(r["issue_type"] for r in open_rows)
     hist_path = pathlib.Path(a.prev) / "state" / "history.csv"
@@ -309,27 +340,29 @@ def main():
         hist.append({"date": today, "run_id": a.run_id, "mode": mode, "pages_crawled": len(crawled), "issue_type": t, "open_mistakes": n})
     with open(out / "state" / "history.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=["date", "run_id", "mode", "pages_crawled", "issue_type", "open_mistakes"]); w.writeheader(); w.writerows(hist)
-    # ---- progress tracker: per owner and day: opening, solved, new, closing (history kept in state/progress.csv)
-    prog_path = pathlib.Path(a.prev) / "state" / "progress.csv"
-    prog = list(csv.DictReader(open(prog_path, encoding="utf-8"))) if prog_path.exists() else []
-    prog = [r for r in prog if r["date"] != today]                      # a re-run of the same day replaces that day
-    # one-time fixes (a typo or template text that is corrected once for the whole site) are not part of the daily counts
-    ONE_TIME = {"Known typo on page", "Placeholder / template text visible on page"}
-    all_rows, rows = rows, [r for r in rows if r["issue_type"] not in ONE_TIME]
-    last_close = {}
-    for r in sorted(prog, key=lambda r: r["date"]):
-        last_close[r["owner"]] = int(r["closing"])
-    owners = sorted({r["owner"] for r in rows} | set(last_close))
-    for o in owners:
-        mine = [r for r in rows if r["owner"] == o]
-        closing = sum(1 for r in mine if r["status"] == "Open")
-        new = sum(1 for r in mine if r["first_seen"] == today)
-        solved = sum(1 for r in mine if r["status"] == "Solved" and r["fixed_on"] == today)
-        opening = last_close.get(o, 0)
-        prog.append({"date": today, "owner": o, "opening": opening, "solved": solved, "new": new, "closing": closing,
-                     "other_changes": opening + new - solved - closing})   # entries dropped because a check or rule was changed
-    rows = all_rows
-    pf = ["date", "owner", "opening", "solved", "new", "closing", "other_changes"]
+    # ---- progress tracker per product ID (a product with several issues counts once); rebuilt from the register every run
+    def units(r):
+        links = [x for x in str(r["evidence"]).split("\n") if x.startswith("http")]
+        if r["issue_type"] in ("Same title on different products", "Duplicate listing") and links:
+            return {product_code(x) for x in links}
+        return {product_code(r["url"]) or "SITE-WIDE: " + r["issue_type"]}
+    cnt = [r for r in rows if r["issue_type"] not in ONE_TIME_TYPES]
+    first_day = min(r["first_seen"] for r in cnt)
+    days, d = [], datetime.date.fromisoformat(first_day)
+    while d <= datetime.date.fromisoformat(today):
+        days.append(d.isoformat()); d += datetime.timedelta(days=1)
+    prog = []
+    for day in days:
+        start, end = collections.defaultdict(set), collections.defaultdict(set)
+        for r in cnt:
+            if r["first_seen"] < day and not (r["status"] == "Solved" and r["fixed_on"] and r["fixed_on"] < day):
+                for u in units(r): start[r["owner"]].add(u)
+            if r["first_seen"] <= day and not (r["status"] == "Solved" and r["fixed_on"] and r["fixed_on"] <= day):
+                for u in units(r): end[r["owner"]].add(u)
+        for o in sorted({r["owner"] for r in cnt}):
+            prog.append({"date": day, "owner": o, "opening": len(start[o]), "resolved": len(start[o] - end[o]),
+                         "new": len(end[o] - start[o]), "closing": len(end[o])})
+    pf = ["date", "owner", "opening", "resolved", "new", "closing"]
     for dest in (out / "state" / "progress.csv", out / "progress_by_owner.csv"):
         with open(dest, "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=pf); w.writeheader(); w.writerows(sorted(prog, key=lambda r: (r["date"], r["owner"])))
