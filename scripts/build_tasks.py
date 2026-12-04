@@ -174,11 +174,24 @@ CATEGORY_EXEMPT = {"Single product but title says 'Pack of'": PACK_EXEMPT}
 PACK_ONE = re.compile(r"\b(?:pack|set|combo)\s+of\s+1\b|\(1\s*(?:pcs?|pieces)\.?\)|\b1\s*(?:pcs?|pieces)\b", re.I)
 
 
+_CW = ("black white red blue navy green yellow pink purple orange grey gray brown beige cream maroon olive teal mustard "
+       "peach lavender khaki tan gold silver rust coral turquoise burgundy magenta charcoal wine mint lilac rose copper "
+       "bronze indigo aqua ivory camel coffee denim ecru mauve fuchsia violet lemon sand stone taupe nude pista rani "
+       "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi "
+       "off-white offwhite sky").split()
+_COLOUR_ANY = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(_CW) + r")(?![a-z])")
+
+
 def not_applicable(issue_type, url, title=""):
     if issue_type == "Title: colour missing" and re.search(r"hair", "/".join(urllib.parse.urlparse(url).path.split("/")[3:5])):
         return True              # hair accessories: colour not required (4 Dec 2026)
     if dept_of(url)[0] in NOT_APPLICABLE.get(issue_type, ()):
         return True
+    if issue_type == "Title: colour written but colour is 'Assorted'":
+        # brand names that start with a colour word (Gold Foil, Yellow Hippo, Black Tie, Pink Almirah) are not colours
+        t = re.sub(r"^\s*(gold foil|yellow hippo|black tie|pink almirah)\b", "", title or "", flags=re.I)
+        if not _COLOUR_ANY.search(t):
+            return True
     if issue_type == "Single product but title says 'Pack of'" and title and not PACK_ONE.search(title):
         return True              # "Bowling Set", "Tool Kit", "Activity Pack" etc. are just names of sets
     rx = CATEGORY_EXEMPT.get(issue_type)
