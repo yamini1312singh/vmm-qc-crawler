@@ -1,14 +1,11 @@
 issue_type,scope,rows,pages,pct_of_pages
-No product description,product,5617,5617,73.2
-Title: colour missing,product,4281,4281,55.8
-Known typo on page,product,513,513,6.7
-Title: missing space / odd casing inside word,product,468,468,6.1
-Delisted/liquidation placeholder page is live,product,210,210,2.7
-Same title on different products,product,181,181,2.4
-Title: repeated word,product,127,127,1.7
+No product description,product,5475,5475,75.4
+Title: colour missing,product,4016,4016,55.3
+Known typo on page,product,513,513,7.1
+Title: missing space / odd casing inside word,product,468,468,6.4
+Delisted/liquidation placeholder page is live,product,210,210,2.9
+Same title on different products,product,181,181,2.5
+Title: repeated word,product,127,127,1.8
 Country of origin missing,product,16,16,0.2
-Title: number glued to word (e.g. 3JAR),product,4,4,0.1
-"Title: non-standard unit (use kg, g, L, ml)",product,4,4,0.1
 Title: inconsistent capitalisation,product,2,2,0.0
-Title: inconsistent number-unit spacing,product,1,1,0.0
-Title: stray full stop,product,1,1,0.0
+Title: 'Assorted' written as colour,product,2,2,0.0
