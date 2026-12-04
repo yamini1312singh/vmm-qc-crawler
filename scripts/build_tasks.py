@@ -362,6 +362,21 @@ def main():
         for o in sorted({r["owner"] for r in cnt}):
             prog.append({"date": day, "owner": o, "opening": len(start[o]), "resolved": len(start[o] - end[o]),
                          "new": len(end[o] - start[o]), "closing": len(end[o])})
+    # same counts per owner and check (a product with two different issues appears under both checks, so check rows add up to more than the owner row)
+    progc = []
+    for day in days:
+        st, en = collections.defaultdict(set), collections.defaultdict(set)
+        for r in cnt:
+            k = (r["owner"], r["issue_type"])
+            if r["first_seen"] < day and not (r["status"] == "Solved" and r["fixed_on"] and r["fixed_on"] < day):
+                for u in units(r): st[k].add(u)
+            if r["first_seen"] <= day and not (r["status"] == "Solved" and r["fixed_on"] and r["fixed_on"] <= day):
+                for u in units(r): en[k].add(u)
+        for k in sorted(set(st) | set(en)):
+            progc.append({"date": day, "owner": k[0], "check": k[1], "opening": len(st[k]), "resolved": len(st[k] - en[k]),
+                          "new": len(en[k] - st[k]), "closing": len(en[k])})
+    with open(out / "progress_by_owner_check.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=["date", "owner", "check", "opening", "resolved", "new", "closing"]); w.writeheader(); w.writerows(progc)
     pf = ["date", "owner", "opening", "resolved", "new", "closing"]
     for dest in (out / "state" / "progress.csv", out / "progress_by_owner.csv"):
         with open(dest, "w", newline="", encoding="utf-8") as fh:
