@@ -1,9 +1,9 @@
 # VMM catalogue QC: 2026-12-04
 
 - Run: 47281425758 (full); pages checked this run: 21698 (21175 product pages)
-- Open mistakes across the site (rolling): **11643** (previous report 11712)
+- Open mistakes across the site (rolling): **11535** (previous report 11643)
 - New this run: 0; solved (closed): 0; reopened: 0
-- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -10666
+- Benchmark (2026-11-26, full run of 21759 pages): 22309 open mistakes; change since benchmark: -10774
 
 ## Open mistakes by check
 
@@ -12,7 +12,7 @@
 | Same title on different products | Product page | High | 191 | 184 |
 | Country of origin missing | Product page | High | 16 | 17 |
 | No product description | Product page | Medium | 5476 | 6216 |
-| Title: colour missing | Product page | Medium | 4458 | 0 |
+| Title: colour missing | Product page | Medium | 4350 | 0 |
 | Known typo on page | Product page | Medium | 905 | 1 |
 | Title: missing space / odd casing inside word | Product page | Medium | 468 | 493 |
 | Title: repeated word | Product page | Medium | 129 | 152 |
@@ -21,6 +21,6 @@
 
 | Owner | Department | Open |
 |---|---|---|
-| aman.pandey@vishalretail.co.in | Apparel | 9313 |
+| aman.pandey@vishalretail.co.in | Apparel | 9205 |
 | jagdish.bisht@vishalretail.co.in | General Merchandise | 1364 |
 | yogita.garyali@vishalretail.co.in | FMCG | 966 |
