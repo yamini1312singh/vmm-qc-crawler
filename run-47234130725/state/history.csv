@@ -1,0 +1,282 @@
+date,run_id,mode,pages_crawled,issue_type,open_mistakes
+2026-11-26,45764197947,full,21759,Known typo on page,1
+2026-11-26,45764197947,full,21759,No product description,6216
+2026-11-26,45764197947,full,21759,Placeholder / template text visible on page,14654
+2026-11-26,45764197947,full,21759,Title: repeated word,152
+2026-11-26,45764197947,full,21759,Manufacturer details missing,339
+2026-11-26,45764197947,full,21759,Title: missing space / odd casing inside word,493
+2026-11-26,45764197947,full,21759,Country of origin missing,17
+2026-11-26,45764197947,full,21759,Single product but title says 'Pack of',33
+2026-11-26,45764197947,full,21759,Same title on different products,184
+2026-11-26,45764197947,full,21759,Delisted/liquidation placeholder page is live,210
+2026-11-26,45764197947,full,21759,Duplicate listing,1
+2026-11-26,45764197947,full,21759,Offer page: no products shown,7
+2026-11-26,45764197947,full,21759,Offer page: offer not shown on any product,1
+2026-11-26,45764197947,full,21759,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,6215
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,236
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Offer page: no products shown,7
+2026-11-27,45917468221,slice,4731,Offer page: offer not shown on any product,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
+2026-11-27,45764197947,full,21759,Known typo on page,1
+2026-11-27,45764197947,full,21759,No product description,6216
+2026-11-27,45764197947,full,21759,Placeholder / template text visible on page,14654
+2026-11-27,45764197947,full,21759,Title: repeated word,152
+2026-11-27,45764197947,full,21759,Manufacturer details missing,339
+2026-11-27,45764197947,full,21759,Title: missing space / odd casing inside word,493
+2026-11-27,45764197947,full,21759,Country of origin missing,17
+2026-11-27,45764197947,full,21759,Single product but title says 'Pack of',33
+2026-11-27,45764197947,full,21759,Same title on different products,183
+2026-11-27,45764197947,full,21759,Delisted/liquidation placeholder page is live,210
+2026-11-27,45764197947,full,21759,Duplicate listing,1
+2026-11-27,45764197947,full,21759,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,6215
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,184
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,6215
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,184
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,6215
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,184
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
+2026-11-27,45917468221,slice,4731,Known typo on page,1
+2026-11-27,45917468221,slice,4731,No product description,5577
+2026-11-27,45917468221,slice,4731,Placeholder / template text visible on page,14654
+2026-11-27,45917468221,slice,4731,Title: repeated word,152
+2026-11-27,45917468221,slice,4731,Manufacturer details missing,338
+2026-11-27,45917468221,slice,4731,Title: missing space / odd casing inside word,493
+2026-11-27,45917468221,slice,4731,Country of origin missing,17
+2026-11-27,45917468221,slice,4731,Single product but title says 'Pack of',33
+2026-11-27,45917468221,slice,4731,Same title on different products,184
+2026-11-27,45917468221,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-11-27,45917468221,slice,4731,Duplicate listing,1
+2026-11-27,45917468221,slice,4731,Home screen: department tile missing,1
+2026-11-30,46319055775,slice,4730,Known typo on page,1
+2026-11-30,46319055775,slice,4730,No product description,5578
+2026-11-30,46319055775,slice,4730,Placeholder / template text visible on page,14654
+2026-11-30,46319055775,slice,4730,Title: repeated word,152
+2026-11-30,46319055775,slice,4730,Manufacturer details missing,337
+2026-11-30,46319055775,slice,4730,Title: missing space / odd casing inside word,493
+2026-11-30,46319055775,slice,4730,Country of origin missing,17
+2026-11-30,46319055775,slice,4730,Single product but title says 'Pack of',33
+2026-11-30,46319055775,slice,4730,Same title on different products,184
+2026-11-30,46319055775,slice,4730,Delisted/liquidation placeholder page is live,210
+2026-11-30,46319055775,slice,4730,Duplicate listing,1
+2026-11-30,46319055775,slice,4730,Home screen: department tile missing,1
+2026-12-01,46581285144,slice,4731,Known typo on page,1
+2026-12-01,46581285144,slice,4731,No product description,5578
+2026-12-01,46581285144,slice,4731,Placeholder / template text visible on page,14662
+2026-12-01,46581285144,slice,4731,Title: repeated word,152
+2026-12-01,46581285144,slice,4731,Manufacturer details missing,339
+2026-12-01,46581285144,slice,4731,Title: missing space / odd casing inside word,493
+2026-12-01,46581285144,slice,4731,Country of origin missing,17
+2026-12-01,46581285144,slice,4731,Single product but title says 'Pack of',33
+2026-12-01,46581285144,slice,4731,Same title on different products,184
+2026-12-01,46581285144,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-12-01,46581285144,slice,4731,Home screen: department tile missing,1
+2026-12-01,46593741149,slice,4731,Known typo on page,1
+2026-12-01,46593741149,slice,4731,No product description,5578
+2026-12-01,46593741149,slice,4731,Placeholder / template text visible on page,14668
+2026-12-01,46593741149,slice,4731,Title: repeated word,152
+2026-12-01,46593741149,slice,4731,Manufacturer details missing,335
+2026-12-01,46593741149,slice,4731,Title: missing space / odd casing inside word,493
+2026-12-01,46593741149,slice,4731,Country of origin missing,17
+2026-12-01,46593741149,slice,4731,Single product but title says 'Pack of',33
+2026-12-01,46593741149,slice,4731,Same title on different products,184
+2026-12-01,46593741149,slice,4731,Delisted/liquidation placeholder page is live,210
+2026-12-01,46593741149,slice,4731,Home screen: department tile missing,1
+2026-12-01,46629858260,full,21552,Known typo on page,1
+2026-12-01,46629858260,full,21552,No product description,5584
+2026-12-01,46629858260,full,21552,Placeholder / template text visible on page,14691
+2026-12-01,46629858260,full,21552,Title: repeated word,152
+2026-12-01,46629858260,full,21552,Title: missing space / odd casing inside word,493
+2026-12-01,46629858260,full,21552,Country of origin missing,16
+2026-12-01,46629858260,full,21552,Single product but title says 'Pack of',34
+2026-12-01,46629858260,full,21552,Same title on different products,185
+2026-12-01,46629858260,full,21552,Duplicate listing,1
+2026-12-01,46629858260,full,21552,Home screen: department tile missing,1
+2026-12-02,46813906210,slice,4731,Known typo on page,171
+2026-12-02,46813906210,slice,4731,No product description,5609
+2026-12-02,46813906210,slice,4731,Placeholder / template text visible on page,14695
+2026-12-02,46813906210,slice,4731,Title: repeated word,152
+2026-12-02,46813906210,slice,4731,Title: missing space / odd casing inside word,493
+2026-12-02,46813906210,slice,4731,Country of origin missing,16
+2026-12-02,46813906210,slice,4731,Single product but title says 'Pack of',34
+2026-12-02,46813906210,slice,4731,Same title on different products,185
+2026-12-02,46813906210,slice,4731,Duplicate listing,1
+2026-12-02,46813906210,slice,4731,Home screen: department tile missing,1
+2026-12-02,46813906210,slice,4731,Known typo on page,171
+2026-12-02,46813906210,slice,4731,No product description,5468
+2026-12-02,46813906210,slice,4731,Placeholder / template text visible on page,14695
+2026-12-02,46813906210,slice,4731,Title: repeated word,152
+2026-12-02,46813906210,slice,4731,Title: missing space / odd casing inside word,493
+2026-12-02,46813906210,slice,4731,Country of origin missing,16
+2026-12-02,46813906210,slice,4731,Single product but title says 'Pack of',34
+2026-12-02,46813906210,slice,4731,Same title on different products,185
+2026-12-02,46813906210,slice,4731,Duplicate listing,1
+2026-12-02,46813906210,slice,4731,Home screen: department tile missing,1
+2026-12-02,46853078150,slice,9693,No product description,5372
+2026-12-02,46853078150,slice,9693,Placeholder / template text visible on page,14695
+2026-12-02,46853078150,slice,9693,Title: repeated word,127
+2026-12-02,46853078150,slice,9693,Title: missing space / odd casing inside word,468
+2026-12-02,46853078150,slice,9693,Country of origin missing,16
+2026-12-02,46853078150,slice,9693,Single product but title says 'Pack of',28
+2026-12-02,46853078150,slice,9693,Same title on different products,251
+2026-12-02,46853078150,slice,9693,Duplicate listing,37
+2026-12-02,46853078150,slice,9693,Home screen: department tile missing,1
+2026-12-02,46853078150,slice,9693,Known typo on page,188
+2026-12-02,46853078150,slice,9693,Title: colour missing,3794
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Placeholder / template text visible on page,14696
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Single product but title says 'Pack of',28
+2026-12-03,47001253170,slice,10143,Same title on different products,251
+2026-12-03,47001253170,slice,10143,Duplicate listing,17
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Placeholder / template text visible on page,14696
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Single product but title says 'Pack of',4
+2026-12-03,47001253170,slice,10143,Same title on different products,251
+2026-12-03,47001253170,slice,10143,Duplicate listing,17
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Placeholder / template text visible on page,14696
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,251
+2026-12-03,47001253170,slice,10143,Duplicate listing,17
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,251
+2026-12-03,47001253170,slice,10143,Duplicate listing,17
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,2295
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,1678
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,203
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,181
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,181
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,181
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,181
+2026-12-03,47001253170,slice,10143,Home screen: department tile missing,1
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47001253170,slice,10143,No product description,5400
+2026-12-03,47001253170,slice,10143,Title: repeated word,127
+2026-12-03,47001253170,slice,10143,Title: missing space / odd casing inside word,468
+2026-12-03,47001253170,slice,10143,Country of origin missing,16
+2026-12-03,47001253170,slice,10143,Same title on different products,181
+2026-12-03,47001253170,slice,10143,Known typo on page,349
+2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47135475290,slice,10062,No product description,5400
+2026-12-03,47135475290,slice,10062,Title: repeated word,127
+2026-12-03,47135475290,slice,10062,Title: missing space / odd casing inside word,468
+2026-12-03,47135475290,slice,10062,Country of origin missing,16
+2026-12-03,47135475290,slice,10062,Same title on different products,181
+2026-12-03,47135475290,slice,10062,Known typo on page,349
+2026-12-03,47135475290,slice,10062,Title: colour missing,4152
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4281
