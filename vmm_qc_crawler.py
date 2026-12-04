@@ -168,7 +168,7 @@ def title_pack_size(title):
 TITLE_COLOUR_WORDS = ("black white red blue navy green yellow pink purple orange grey gray brown beige cream maroon olive teal mustard "
                 "peach lavender khaki tan gold silver rust coral turquoise burgundy magenta charcoal wine mint lilac rose copper "
                 "bronze indigo aqua ivory camel coffee denim ecru mauve fuchsia violet lemon sand stone taupe nude pista rani "
-                "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi assorted "
+                "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi "
                 "off-white offwhite sky").split()
 COLOUR_RE = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(TITLE_COLOUR_WORDS) + r")(?![a-z])")
 COLOUR_ITEM_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|belts?|footwear|shoes?|sandals?|slippers?|flip-flops?|sneakers?|boots?|loafers?)(-|$)")
@@ -180,6 +180,8 @@ def colour_expected(url):
     if len(parts) < 5:
         return False
     dept, cat, sub = parts[1], parts[2], parts[3]
+    if re.search(r"hair", "/".join(parts[2:4])):
+        return False                      # hair accessories (combs, clips): colour not required (4 Dec 2026)
     if dept in ("women", "mens-fashion"):
         return True
     if dept == "kids-and-infants":
@@ -271,8 +273,6 @@ def check_page(url, html, images=False):
     brand = clean(((ld.get("brand") or {}).get("name")) if isinstance(ld.get("brand"), dict) else "")
     text = soup.get_text(" ", strip=True)
     issues = list(title_checks(title))
-    if title and colour_expected(url) and not COLOUR_RE.search(title):
-        issues.append(("Title: colour missing", title))
 
     # Placeholder / template text in visible copy
     for ph in PLACEHOLDERS:
@@ -288,6 +288,14 @@ def check_page(url, html, images=False):
     base_labels = text + " " + " ".join(page_specs(soup, []))
     variants = variant_jsons(raw_soup) if not re.search(r"Country of origin", base_labels, re.I) else []
     specs = page_specs(soup, variants)
+    # Colour in title (Apparel, footwear, bags, belts). If the colour is 'Assorted' the title must NOT carry a colour (4 Dec 2026)
+    col_vals = " ".join(str(v) for k, v in specs.items() if k in ("colour", "color", "colors", "colours")) + " " + (selected_colour or "")
+    if title and colour_expected(url):
+        if re.search(r"assorted", col_vals, re.I):
+            if re.search(r"\bassorted\b", title, re.I):
+                issues.append(("Title: 'Assorted' written as colour", title))
+        elif not COLOUR_RE.search(title):
+            issues.append(("Title: colour missing", title))
     vtext = " ".join(specs)
     # Manufacturer details are not put on product pages (removed from checks by request, 1 Dec 2026)
     # Country of origin is only required for electronics (appliances) and toys

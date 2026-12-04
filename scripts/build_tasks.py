@@ -40,6 +40,7 @@ CATALOGUE = {
     "Image looks shabby (poor quality)": ("Product page", "Medium"),
     "Image alt text malformed (empty field / null)": ("Product page", "Low"),
     "Title: colour missing": ("Product page", "Medium"),
+    "Title: 'Assorted' written as colour": ("Product page", "Medium"),
     "Known typo on page": ("Product page", "Medium"),
     "Placeholder / template text visible on page": ("Product page", "Medium"),
     "PLP: tile with missing name / null text": ("Listing page", "High"),
@@ -153,6 +154,8 @@ PACK_ONE = re.compile(r"\b(?:pack|set|combo)\s+of\s+1\b|\(1\s*(?:pcs?|pieces)\.?
 
 
 def not_applicable(issue_type, url, title=""):
+    if issue_type == "Title: colour missing" and re.search(r"hair", "/".join(urllib.parse.urlparse(url).path.split("/")[3:5])):
+        return True              # hair accessories: colour not required (4 Dec 2026)
     if dept_of(url)[0] in NOT_APPLICABLE.get(issue_type, ()):
         return True
     if issue_type == "Single product but title says 'Pack of'" and title and not PACK_ONE.search(title):
