@@ -294,3 +294,10 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-12-04,47234130725,slice,10593,Same title on different products,181
 2026-12-04,47234130725,slice,10593,Known typo on page,513
 2026-12-04,47234130725,slice,10593,Title: colour missing,4281
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4046
