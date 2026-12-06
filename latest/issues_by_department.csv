@@ -1,72 +1,59 @@
 department,pages_crawled,issue_type,pages_with_issue,pct_of_department
-kids-and-infants,3191,No product description,2661,83.4
-kids-and-infants,3191,Title: colour missing,2400,75.2
-kids-and-infants,3191,Same title on different products,86,2.7
-kids-and-infants,3191,Title: missing space / odd casing inside word,72,2.3
-kids-and-infants,3191,Title: repeated word,15,0.5
-kids-and-infants,3191,Title: colour written but colour is 'Assorted',12,0.4
-kids-and-infants,3191,Country of origin missing,3,0.1
-kids-and-infants,3191,Title: number glued to word (e.g. 3JAR),1,0.0
-women,1935,No product description,1478,76.4
-women,1935,Title: colour missing,611,31.6
-women,1935,Delisted/liquidation placeholder page is live,210,10.9
-women,1935,Title: colour written but colour is 'Assorted',57,2.9
-women,1935,Same title on different products,40,2.1
-women,1935,Title: missing space / odd casing inside word,29,1.5
-mens-fashion,1705,Title: colour missing,1420,83.3
-mens-fashion,1705,No product description,1335,78.3
-mens-fashion,1705,Title: missing space / odd casing inside word,126,7.4
-mens-fashion,1705,Same title on different products,43,2.5
-food,789,Known typo on page,493,62.5
-food,789,No product description,299,37.9
-food,789,Title: repeated word,33,4.2
-food,789,Title: missing space / odd casing inside word,1,0.1
-food,789,Title: number glued to word (e.g. 3JAR),1,0.1
-personal-care,588,Known typo on page,330,56.1
-personal-care,588,No product description,241,41.0
-personal-care,588,"Title: non-standard unit (use kg, g, L, ml)",21,3.6
-personal-care,588,Title: repeated word,17,2.9
-personal-care,588,Title: inconsistent capitalisation,11,1.9
-personal-care,588,Title: missing space / odd casing inside word,2,0.3
-personal-care,588,Same title on different products,1,0.2
-home-and-kitchen,413,Title: missing space / odd casing inside word,199,48.2
-home-and-kitchen,413,No product description,140,33.9
-home-and-kitchen,413,Title: repeated word,47,11.4
-home-and-kitchen,413,Title: colour missing,16,3.9
-home-and-kitchen,413,Same title on different products,7,1.7
-home-and-kitchen,413,Title: number glued to word (e.g. 3JAR),5,1.2
-home-and-kitchen,413,Title: too long (>120 chars),3,0.7
-household-care,69,No product description,47,68.1
-household-care,69,Known typo on page,18,26.1
-household-care,69,Title: repeated word,4,5.8
-household-care,69,Same title on different products,1,1.4
-travel,64,Title: missing space / odd casing inside word,39,60.9
-travel,64,Title: colour missing,11,17.2
-travel,64,Same title on different products,11,17.2
-travel,64,Title: repeated word,6,9.4
-appliances,24,Country of origin missing,13,54.2
-appliances,24,Title: repeated word,5,20.8
-appliances,24,Title: number glued to word (e.g. 3JAR),3,12.5
-appliances,24,Title: inconsistent number-unit spacing,2,8.3
-appliances,24,Title: stray ALL-CAPS word,1,4.2
-appliances,24,Title: stray full stop,1,4.2
+kids-and-infants,2853,Title: colour missing,2781,97.5
+kids-and-infants,2853,No product description,2662,93.3
+kids-and-infants,2853,Same title on different products,116,4.1
+kids-and-infants,2853,Title: missing space / odd casing inside word,12,0.4
+kids-and-infants,2853,Title: repeated word,9,0.3
+kids-and-infants,2853,Country of origin missing,3,0.1
+women,1781,Title: colour missing,1527,85.7
+women,1781,No product description,1478,83.0
+women,1781,Delisted/liquidation placeholder page is live,210,11.8
+women,1781,Same title on different products,44,2.5
+women,1781,Title: missing space / odd casing inside word,4,0.2
+mens-fashion,1496,Title: colour missing,1462,97.7
+mens-fashion,1496,No product description,1336,89.3
+mens-fashion,1496,Same title on different products,63,4.2
+mens-fashion,1496,Title: missing space / odd casing inside word,1,0.1
+food,560,Known typo on page,493,88.0
+food,560,No product description,70,12.5
+food,560,Title: repeated word,33,5.9
+food,560,Title: missing space / odd casing inside word,1,0.2
+food,560,Title: number glued to word (e.g. 3JAR),1,0.2
+personal-care,394,Known typo on page,330,83.8
+personal-care,394,No product description,67,17.0
+personal-care,394,Title: repeated word,17,4.3
+personal-care,394,Title: inconsistent capitalisation,5,1.3
+personal-care,394,"Title: non-standard unit (use kg, g, L, ml)",4,1.0
+personal-care,394,Title: missing space / odd casing inside word,2,0.5
+personal-care,394,Same title on different products,1,0.3
+home-and-kitchen,79,No product description,35,44.3
+home-and-kitchen,79,Same title on different products,26,32.9
+home-and-kitchen,79,Title: colour missing,11,13.9
+home-and-kitchen,79,Title: repeated word,5,6.3
+home-and-kitchen,79,Title: too long (>120 chars),1,1.3
+home-and-kitchen,79,Title: missing space / odd casing inside word,1,1.3
+household-care,34,Known typo on page,18,52.9
+household-care,34,No product description,12,35.3
+household-care,34,Title: repeated word,4,11.8
+household-care,34,Same title on different products,1,2.9
 biscuits,22,Known typo on page,22,100.0
 biscuits,22,No product description,6,27.3
 biscuits,22,Title: repeated word,1,4.5
-chips-and-namkeen,17,Known typo on page,15,88.2
-chips-and-namkeen,17,No product description,6,35.3
+chips-and-namkeen,15,Known typo on page,15,100.0
+chips-and-namkeen,15,No product description,4,26.7
+travel,15,Same title on different products,13,86.7
+travel,15,Title: colour missing,2,13.3
+appliances,13,Country of origin missing,13,100.0
 quick-bites,12,Known typo on page,12,100.0
 quick-bites,12,No product description,3,25.0
-flat-deals,11,Known typo on page,10,90.9
-flat-deals,11,No product description,4,36.4
-flat-deals,11,Title: repeated word,1,9.1
-gifts-for-sister,5,No product description,4,80.0
-gifts-for-sister,5,Known typo on page,1,20.0
-gifts-for-brother,3,No product description,2,66.7
-gifts-for-brother,3,Known typo on page,1,33.3
+flat-deals,10,Known typo on page,10,100.0
+flat-deals,10,No product description,3,30.0
+flat-deals,10,Title: repeated word,1,10.0
 black-tie-mens-socks-pack-of-3,2,No product description,2,100.0
 dabur-real-active-coconut-water,1,Known typo on page,1,100.0
-mr.fresh-coco-100-%25-tender-coconut-water,1,Known typo on page,1,100.0
 festive-special,1,Known typo on page,1,100.0
+gifts-for-brother,1,Known typo on page,1,100.0
+gifts-for-sister,1,Known typo on page,1,100.0
+mr.fresh-coco-100-%25-tender-coconut-water,1,Known typo on page,1,100.0
 blue-polyester-duffle-bag,1,Same title on different products,1,100.0
 light-green-polyester-duffle-bag,1,Same title on different products,1,100.0

@@ -28,7 +28,7 @@ date,owner,check,opening,resolved,new,closing
 2026-11-27,jagdish.bisht@vishalretail.co.in,Country of origin missing,17,0,0,17
 2026-11-27,jagdish.bisht@vishalretail.co.in,Delisted/liquidation placeholder page is live,210,0,0,210
 2026-11-27,jagdish.bisht@vishalretail.co.in,Manufacturer details missing,184,0,0,184
-2026-11-27,jagdish.bisht@vishalretail.co.in,Same title on different products,25,2,0,23
+2026-11-27,jagdish.bisht@vishalretail.co.in,Same title on different products,25,2,2,25
 2026-11-27,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,0,0,486
 2026-11-27,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,0,0,90
 2026-11-27,yogita.garyali@vishalretail.co.in,Manufacturer details missing,152,1,0,151
@@ -44,7 +44,7 @@ date,owner,check,opening,resolved,new,closing
 2026-11-28,jagdish.bisht@vishalretail.co.in,Country of origin missing,17,0,0,17
 2026-11-28,jagdish.bisht@vishalretail.co.in,Delisted/liquidation placeholder page is live,210,0,0,210
 2026-11-28,jagdish.bisht@vishalretail.co.in,Manufacturer details missing,184,0,0,184
-2026-11-28,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,0,23
+2026-11-28,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,0,25
 2026-11-28,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,0,0,486
 2026-11-28,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,0,0,90
 2026-11-28,yogita.garyali@vishalretail.co.in,Manufacturer details missing,151,0,0,151
@@ -60,7 +60,7 @@ date,owner,check,opening,resolved,new,closing
 2026-11-29,jagdish.bisht@vishalretail.co.in,Country of origin missing,17,0,0,17
 2026-11-29,jagdish.bisht@vishalretail.co.in,Delisted/liquidation placeholder page is live,210,0,0,210
 2026-11-29,jagdish.bisht@vishalretail.co.in,Manufacturer details missing,184,0,0,184
-2026-11-29,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,0,23
+2026-11-29,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,0,25
 2026-11-29,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,0,0,486
 2026-11-29,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,0,0,90
 2026-11-29,yogita.garyali@vishalretail.co.in,Manufacturer details missing,151,0,0,151
@@ -76,7 +76,7 @@ date,owner,check,opening,resolved,new,closing
 2026-11-30,jagdish.bisht@vishalretail.co.in,Country of origin missing,17,0,0,17
 2026-11-30,jagdish.bisht@vishalretail.co.in,Delisted/liquidation placeholder page is live,210,0,0,210
 2026-11-30,jagdish.bisht@vishalretail.co.in,Manufacturer details missing,184,0,0,184
-2026-11-30,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,0,23
+2026-11-30,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,0,25
 2026-11-30,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,0,0,486
 2026-11-30,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,0,0,90
 2026-11-30,yogita.garyali@vishalretail.co.in,Manufacturer details missing,151,2,1,150
@@ -92,7 +92,7 @@ date,owner,check,opening,resolved,new,closing
 2026-12-01,jagdish.bisht@vishalretail.co.in,Country of origin missing,17,1,0,16
 2026-12-01,jagdish.bisht@vishalretail.co.in,Delisted/liquidation placeholder page is live,210,210,0,0
 2026-12-01,jagdish.bisht@vishalretail.co.in,Manufacturer details missing,184,184,0,0
-2026-12-01,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,0,23
+2026-12-01,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,0,25
 2026-12-01,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,0,0,486
 2026-12-01,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,0,0,90
 2026-12-01,yogita.garyali@vishalretail.co.in,Manufacturer details missing,150,150,0,0
@@ -107,7 +107,7 @@ date,owner,check,opening,resolved,new,closing
 2026-12-02,aman.pandey@vishalretail.co.in,Title: repeated word,6,0,0,6
 2026-12-02,jagdish.bisht@vishalretail.co.in,Country of origin missing,16,0,0,16
 2026-12-02,jagdish.bisht@vishalretail.co.in,Duplicate listing,0,0,11,11
-2026-12-02,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,46,69
+2026-12-02,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,46,71
 2026-12-02,jagdish.bisht@vishalretail.co.in,Title: colour missing,0,0,253,253
 2026-12-02,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,486,25,0,461
 2026-12-02,jagdish.bisht@vishalretail.co.in,Title: repeated word,90,25,0,65
@@ -122,7 +122,7 @@ date,owner,check,opening,resolved,new,closing
 2026-12-03,aman.pandey@vishalretail.co.in,Title: repeated word,6,0,0,6
 2026-12-03,jagdish.bisht@vishalretail.co.in,Country of origin missing,16,0,0,16
 2026-12-03,jagdish.bisht@vishalretail.co.in,Duplicate listing,11,11,0,0
-2026-12-03,jagdish.bisht@vishalretail.co.in,Same title on different products,69,46,0,23
+2026-12-03,jagdish.bisht@vishalretail.co.in,Same title on different products,71,46,0,25
 2026-12-03,jagdish.bisht@vishalretail.co.in,Title: colour missing,253,0,224,477
 2026-12-03,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,461,0,0,461
 2026-12-03,jagdish.bisht@vishalretail.co.in,Title: repeated word,65,0,0,65
@@ -135,10 +135,36 @@ date,owner,check,opening,resolved,new,closing
 2026-12-04,aman.pandey@vishalretail.co.in,Title: missing space / odd casing inside word,4,0,0,4
 2026-12-04,aman.pandey@vishalretail.co.in,Title: repeated word,6,0,0,6
 2026-12-04,jagdish.bisht@vishalretail.co.in,Country of origin missing,16,0,0,16
-2026-12-04,jagdish.bisht@vishalretail.co.in,Same title on different products,23,0,24,47
+2026-12-04,jagdish.bisht@vishalretail.co.in,Same title on different products,25,0,24,49
 2026-12-04,jagdish.bisht@vishalretail.co.in,Title: colour missing,477,154,474,797
 2026-12-04,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,461,0,0,461
 2026-12-04,jagdish.bisht@vishalretail.co.in,Title: repeated word,65,0,0,65
 2026-12-04,yogita.garyali@vishalretail.co.in,Same title on different products,4,0,0,4
 2026-12-04,yogita.garyali@vishalretail.co.in,Title: missing space / odd casing inside word,3,0,0,3
 2026-12-04,yogita.garyali@vishalretail.co.in,Title: repeated word,56,0,0,56
+2026-12-05,aman.pandey@vishalretail.co.in,No product description,5339,0,0,5339
+2026-12-05,aman.pandey@vishalretail.co.in,Same title on different products,338,0,0,338
+2026-12-05,aman.pandey@vishalretail.co.in,Title: colour missing,3418,0,0,3418
+2026-12-05,aman.pandey@vishalretail.co.in,Title: missing space / odd casing inside word,4,0,0,4
+2026-12-05,aman.pandey@vishalretail.co.in,Title: repeated word,6,0,0,6
+2026-12-05,jagdish.bisht@vishalretail.co.in,Country of origin missing,16,0,0,16
+2026-12-05,jagdish.bisht@vishalretail.co.in,Same title on different products,49,0,0,49
+2026-12-05,jagdish.bisht@vishalretail.co.in,Title: colour missing,797,0,0,797
+2026-12-05,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,461,0,0,461
+2026-12-05,jagdish.bisht@vishalretail.co.in,Title: repeated word,65,0,0,65
+2026-12-05,yogita.garyali@vishalretail.co.in,Same title on different products,4,0,0,4
+2026-12-05,yogita.garyali@vishalretail.co.in,Title: missing space / odd casing inside word,3,0,0,3
+2026-12-05,yogita.garyali@vishalretail.co.in,Title: repeated word,56,0,0,56
+2026-12-06,aman.pandey@vishalretail.co.in,No product description,5339,0,2,5341
+2026-12-06,aman.pandey@vishalretail.co.in,Same title on different products,338,0,0,338
+2026-12-06,aman.pandey@vishalretail.co.in,Title: colour missing,3418,0,1865,5283
+2026-12-06,aman.pandey@vishalretail.co.in,Title: missing space / odd casing inside word,4,0,0,4
+2026-12-06,aman.pandey@vishalretail.co.in,Title: repeated word,6,0,0,6
+2026-12-06,jagdish.bisht@vishalretail.co.in,Country of origin missing,16,0,0,16
+2026-12-06,jagdish.bisht@vishalretail.co.in,Same title on different products,49,0,148,197
+2026-12-06,jagdish.bisht@vishalretail.co.in,Title: colour missing,797,433,0,364
+2026-12-06,jagdish.bisht@vishalretail.co.in,Title: missing space / odd casing inside word,461,449,0,12
+2026-12-06,jagdish.bisht@vishalretail.co.in,Title: repeated word,65,57,0,8
+2026-12-06,yogita.garyali@vishalretail.co.in,Same title on different products,4,0,0,4
+2026-12-06,yogita.garyali@vishalretail.co.in,Title: missing space / odd casing inside word,3,0,0,3
+2026-12-06,yogita.garyali@vishalretail.co.in,Title: repeated word,56,0,0,56
