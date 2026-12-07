@@ -133,8 +133,7 @@ def main(shards_dir, out_dir, prev_dir=None):
         if len(slugs) > 1 and len({base_code(u) for u in us}) > 1 and not re.search(r"delisted|liquidation", t, re.I):
             one_per_product = {}
             for u in sorted(us):
-                one_per_product.setdefault(slug(u), u)
-            one_per_product = {base_code(u): u for u in sorted(one_per_product.values(), reverse=True)}
+                one_per_product.setdefault(base_code(u), u)      # one URL per product code (colour variants of one product count once)
             urls = sorted(one_per_product.values())
             if len(urls) < 2:
                 continue
@@ -145,7 +144,7 @@ def main(shards_dir, out_dir, prev_dir=None):
                 rows.append({"url": u, "title": t, "issue_type": "Delisted/liquidation placeholder page is live",
                              "evidence": slug(u)})
 
-    # Duplicate listings: different products (different URL slug) with the same primary image file,
+    # Duplicate listings: different product codes with the same primary image file and title,
     # Colour/size variants of one product share a slug and are ignored.
     # fingerprints are remembered between nights (state/prints.csv.gz) so the check covers the whole site, not just tonight's slice
     pp = pathlib.Path(prev_dir or "nope") / "state" / "prints.csv.gz"
@@ -171,12 +170,11 @@ def main(shards_dir, out_dir, prev_dir=None):
             groups[("img", p["img"], p.get("title", ""))].add(u)
     dup_pages = {}
     for key, us in groups.items():
-        slugs = {slug(u) for u in us}
-        if len(slugs) > 1 and len({base_code(u) for u in us}) > 1:
+        # same main image + same title but different product codes = duplicate listing (same page address is fine: 7 Dec 2026)
+        if len({base_code(u) for u in us}) > 1:
             one_per_product = {}
             for u in sorted(us):
-                one_per_product.setdefault(slug(u), u)
-            one_per_product = {base_code(u): u for u in sorted(one_per_product.values(), reverse=True)}
+                one_per_product.setdefault(base_code(u), u)      # one URL per product code (colour variants of one product count once)
             urls = sorted(one_per_product.values())
             if len(urls) < 2:
                 continue
