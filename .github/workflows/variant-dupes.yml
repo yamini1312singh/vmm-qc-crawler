@@ -13,7 +13,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install requests beautifulsoup4 lxml
       - name: Collect product links from every listing page
-        run: python vmm_qc_tiles.py --out tiles.csv.gz --delay 1.5
+        run: python vmm_qc_tiles.py --out tiles.csv.gz --delay 1.0
       - name: Publish to crawl-reports/variants
         run: |
           REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"

@@ -8,7 +8,7 @@ from vmm_qc_listings import BASE, get, category_urls
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="tiles.csv.gz")
-    ap.add_argument("--delay", type=float, default=1.5)
+    ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--limit", type=int)
     a = ap.parse_args()
     pages = [BASE + "/"] + category_urls()
@@ -19,18 +19,31 @@ def main():
         w = csv.writer(f)
         w.writerow(["page", "position", "link", "name"])
         for k, u in enumerate(pages, 1):
-            html = get(u)
-            if html:
-                n_pages += 1
+            seen_links = set()
+            for start in range(0, 1200, 12):
+                html = get(u if start == 0 else f"{u}?start={start}&sz=12")
+                if not html:
+                    break
                 soup = BeautifulSoup(html, "lxml")
-                for pos, t in enumerate(soup.select(".product-tile"), 1):
+                tiles = soup.select(".product-tile")
+                new = 0
+                for pos, t in enumerate(tiles, start + 1):
                     x = t.select_one(".pdp-link a, a.link")
                     if not x:
                         continue
                     link = x.get("href", "")
                     link = BASE + link if link.startswith("/") else link
-                    w.writerow([u, pos, link.split("?")[0], x.get_text(" ", strip=True)])
+                    link = link.split("?")[0]
+                    if link not in seen_links:
+                        new += 1
+                    seen_links.add(link)
+                    w.writerow([u, pos, link, x.get_text(" ", strip=True)])
                     n_tiles += 1
+                if start == 0:
+                    n_pages += 1
+                if not tiles or new == 0 or len(tiles) < 12:
+                    break
+                time.sleep(a.delay)
             if k % 50 == 0:
                 print(f"{k}/{len(pages)} pages, {n_tiles} tiles", file=sys.stderr, flush=True)
             time.sleep(a.delay)
