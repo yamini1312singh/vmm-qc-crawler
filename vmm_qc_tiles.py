@@ -10,8 +10,12 @@ def main():
     ap.add_argument("--out", default="tiles.csv.gz")
     ap.add_argument("--delay", type=float, default=1.0)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--shard", default="1/1")
     a = ap.parse_args()
     pages = [BASE + "/"] + category_urls()
+    allp = list(pages)
+    leaf = {p: not any(q != p and q.startswith(p) for q in allp) for p in allp}
+    ap2 = a.shard.split("/"); pages = pages[int(ap2[0]) - 1::int(ap2[1])]
     if a.limit:
         pages = pages[:a.limit]
     n_pages = n_tiles = 0
@@ -20,7 +24,7 @@ def main():
         w.writerow(["page", "position", "link", "name"])
         for k, u in enumerate(pages, 1):
             seen_links = set()
-            for start in range(0, 1200, 12):
+            for start in range(0, 480 if leaf[u] else 1, 12):
                 html = get(u if start == 0 else f"{u}?start={start}&sz=12")
                 if not html:
                     break
