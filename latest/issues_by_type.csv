@@ -1,13 +1,11 @@
 issue_type,scope,rows,pages,pct_of_pages
-Title: colour missing,product,5783,5783,79.3
-No product description,product,5678,5678,77.9
-Known typo on page,product,905,905,12.4
-Same title on different products,product,266,266,3.6
-Delisted/liquidation placeholder page is live,product,210,210,2.9
+Title: colour missing,product,5531,5531,78.6
+No product description,product,5416,5416,77.0
+Known typo on page,product,905,905,12.9
+Same title on different products,product,288,288,4.1
+Delisted/liquidation placeholder page is live,product,210,210,3.0
 Title: repeated word,product,70,70,1.0
 Title: missing space / odd casing inside word,product,21,21,0.3
 Country of origin missing,product,16,16,0.2
-Title: inconsistent capitalisation,product,5,5,0.1
-"Title: non-standard unit (use kg, g, L, ml)",product,4,4,0.1
-Title: too long (>120 chars),product,1,1,0.0
+Title: inconsistent capitalisation,product,4,4,0.1
 Title: number glued to word (e.g. 3JAR),product,1,1,0.0

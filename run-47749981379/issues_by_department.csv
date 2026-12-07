@@ -1,0 +1,56 @@
+department,pages_crawled,issue_type,pages_with_issue,pct_of_department
+kids-and-infants,2782,Title: colour missing,2618,94.1
+kids-and-infants,2782,No product description,2582,92.8
+kids-and-infants,2782,Same title on different products,132,4.7
+kids-and-infants,2782,Title: missing space / odd casing inside word,12,0.4
+kids-and-infants,2782,Title: repeated word,9,0.3
+kids-and-infants,2782,Country of origin missing,3,0.1
+women,1772,Title: colour missing,1527,86.2
+women,1772,No product description,1469,82.9
+women,1772,Delisted/liquidation placeholder page is live,210,11.9
+women,1772,Same title on different products,44,2.5
+women,1772,Title: missing space / odd casing inside word,4,0.2
+mens-fashion,1464,Title: colour missing,1373,93.8
+mens-fashion,1464,No product description,1302,88.9
+mens-fashion,1464,Same title on different products,69,4.7
+mens-fashion,1464,Title: missing space / odd casing inside word,1,0.1
+food,514,Known typo on page,493,95.9
+food,514,Title: repeated word,33,6.4
+food,514,No product description,24,4.7
+food,514,Title: missing space / odd casing inside word,1,0.2
+food,514,Title: number glued to word (e.g. 3JAR),1,0.2
+personal-care,343,Known typo on page,330,96.2
+personal-care,343,No product description,20,5.8
+personal-care,343,Title: repeated word,17,5.0
+personal-care,343,Title: inconsistent capitalisation,4,1.2
+personal-care,343,Title: missing space / odd casing inside word,2,0.6
+personal-care,343,Same title on different products,1,0.3
+home-and-kitchen,43,Same title on different products,26,60.5
+home-and-kitchen,43,Title: colour missing,11,25.6
+home-and-kitchen,43,Title: repeated word,5,11.6
+home-and-kitchen,43,Title: missing space / odd casing inside word,1,2.3
+household-care,23,Known typo on page,18,78.3
+household-care,23,Title: repeated word,4,17.4
+household-care,23,No product description,1,4.3
+household-care,23,Same title on different products,1,4.3
+biscuits,22,Known typo on page,22,100.0
+biscuits,22,No product description,6,27.3
+biscuits,22,Title: repeated word,1,4.5
+chips-and-namkeen,15,Known typo on page,15,100.0
+chips-and-namkeen,15,No product description,4,26.7
+travel,15,Same title on different products,13,86.7
+travel,15,Title: colour missing,2,13.3
+appliances,13,Country of origin missing,13,100.0
+quick-bites,12,Known typo on page,12,100.0
+quick-bites,12,No product description,3,25.0
+flat-deals,10,Known typo on page,10,100.0
+flat-deals,10,No product description,3,30.0
+flat-deals,10,Title: repeated word,1,10.0
+black-tie-mens-socks-pack-of-3,2,No product description,2,100.0
+dabur-real-active-coconut-water,1,Known typo on page,1,100.0
+festive-special,1,Known typo on page,1,100.0
+gifts-for-brother,1,Known typo on page,1,100.0
+gifts-for-sister,1,Known typo on page,1,100.0
+mr.fresh-coco-100-%25-tender-coconut-water,1,Known typo on page,1,100.0
+blue-polyester-duffle-bag,1,Same title on different products,1,100.0
+light-green-polyester-duffle-bag,1,Same title on different products,1,100.0
