@@ -266,3 +266,90 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-12-03,47001253170,slice,10143,Same title on different products,181
 2026-12-03,47001253170,slice,10143,Known typo on page,349
 2026-12-03,47001253170,slice,10143,Title: colour missing,4152
+2026-12-03,47135475290,slice,10062,No product description,5400
+2026-12-03,47135475290,slice,10062,Title: repeated word,127
+2026-12-03,47135475290,slice,10062,Title: missing space / odd casing inside word,468
+2026-12-03,47135475290,slice,10062,Country of origin missing,16
+2026-12-03,47135475290,slice,10062,Same title on different products,181
+2026-12-03,47135475290,slice,10062,Known typo on page,349
+2026-12-03,47135475290,slice,10062,Title: colour missing,4152
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4281
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4281
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4281
+2026-12-04,47234130725,slice,10593,No product description,5427
+2026-12-04,47234130725,slice,10593,Title: repeated word,127
+2026-12-04,47234130725,slice,10593,Title: missing space / odd casing inside word,468
+2026-12-04,47234130725,slice,10593,Country of origin missing,16
+2026-12-04,47234130725,slice,10593,Same title on different products,181
+2026-12-04,47234130725,slice,10593,Known typo on page,513
+2026-12-04,47234130725,slice,10593,Title: colour missing,4046
+2026-12-04,47269243076,slice,7601,No product description,5427
+2026-12-04,47269243076,slice,7601,Title: repeated word,127
+2026-12-04,47269243076,slice,7601,Title: missing space / odd casing inside word,468
+2026-12-04,47269243076,slice,7601,Country of origin missing,16
+2026-12-04,47269243076,slice,7601,Same title on different products,181
+2026-12-04,47269243076,slice,7601,Known typo on page,513
+2026-12-04,47269243076,slice,7601,Title: colour missing,4016
+2026-12-04,47269243076,slice,7601,Title: 'Assorted' written as colour,2
+2026-12-04,47281425758,full,21698,No product description,5476
+2026-12-04,47281425758,full,21698,Title: repeated word,129
+2026-12-04,47281425758,full,21698,Title: missing space / odd casing inside word,468
+2026-12-04,47281425758,full,21698,Country of origin missing,16
+2026-12-04,47281425758,full,21698,Same title on different products,191
+2026-12-04,47281425758,full,21698,Known typo on page,905
+2026-12-04,47281425758,full,21698,Title: colour missing,4458
+2026-12-04,47281425758,full,21698,Title: colour written but colour is 'Assorted',69
+2026-12-04,47281425758,full,21698,No product description,5476
+2026-12-04,47281425758,full,21698,Title: repeated word,129
+2026-12-04,47281425758,full,21698,Title: missing space / odd casing inside word,468
+2026-12-04,47281425758,full,21698,Country of origin missing,16
+2026-12-04,47281425758,full,21698,Same title on different products,191
+2026-12-04,47281425758,full,21698,Known typo on page,905
+2026-12-04,47281425758,full,21698,Title: colour missing,4458
+2026-12-04,47281425758,full,21698,No product description,5476
+2026-12-04,47281425758,full,21698,Title: repeated word,129
+2026-12-04,47281425758,full,21698,Title: missing space / odd casing inside word,468
+2026-12-04,47281425758,full,21698,Country of origin missing,16
+2026-12-04,47281425758,full,21698,Same title on different products,191
+2026-12-04,47281425758,full,21698,Known typo on page,905
+2026-12-04,47281425758,full,21698,Title: colour missing,4350
+2026-12-06,47673794347,slice,11163,No product description,5478
+2026-12-06,47673794347,slice,11163,Title: repeated word,70
+2026-12-06,47673794347,slice,11163,Title: missing space / odd casing inside word,21
+2026-12-06,47673794347,slice,11163,Country of origin missing,16
+2026-12-06,47673794347,slice,11163,Same title on different products,266
+2026-12-06,47673794347,slice,11163,Known typo on page,905
+2026-12-06,47673794347,slice,11163,Title: colour missing,5783
+2026-12-07,47749981379,slice,7465,No product description,5355
+2026-12-07,47749981379,slice,7465,Title: repeated word,70
+2026-12-07,47749981379,slice,7465,Title: missing space / odd casing inside word,21
+2026-12-07,47749981379,slice,7465,Country of origin missing,16
+2026-12-07,47749981379,slice,7465,Same title on different products,288
+2026-12-07,47749981379,slice,7465,Known typo on page,905
+2026-12-07,47749981379,slice,7465,Title: colour missing,5531
+2026-12-07,47766270706,full,21871,No product description,5494
+2026-12-07,47766270706,full,21871,Title: repeated word,70
+2026-12-07,47766270706,full,21871,Title: missing space / odd casing inside word,26
+2026-12-07,47766270706,full,21871,Country of origin missing,16
+2026-12-07,47766270706,full,21871,Same title on different products,467
+2026-12-07,47766270706,full,21871,Known typo on page,905
+2026-12-07,47766270706,full,21871,Title: colour missing,5537
+2026-12-07,47766270706,full,21871,Duplicate listing,3
