@@ -1,0 +1,39 @@
+name: Explore variants (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      urls: {description: "Space separated product URLs", default: ""}
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          python - <<'PY'
+          import os, re, html, requests
+          from bs4 import BeautifulSoup
+          for u in os.environ["URLS"].split():
+              raw = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40).text
+              s = BeautifulSoup(raw, "lxml")
+              print("\n#### PAGE", u)
+              print("TITLE", s.title.string if s.title else None)
+              btns = s.select("[data-url*=Product-Variation]")
+              print("VARIATION BUTTONS", len(btns))
+              for b in btns[:12]:
+                  print("  BTN", b.name, b.get("class"), "|", b.get_text(" ", strip=True)[:40], "|", {k: v[:50] for k, v in b.attrs.items() if k in ("data-attr-value", "data-attr", "title", "aria-label", "value", "data-value")}, "|", html.unescape(b.get("data-url", ""))[-140:])
+              print("SELECTS", [(x.get("name"), [o.get_text(strip=True) for o in x.select("option")][:8]) for x in s.select("select")][:6])
+              for t in s.select("[class*=attribute] , [class*=variation]")[:10]:
+                  print("  ATTR", t.name, t.get("class"), t.get_text(" ", strip=True)[:120])
+              specs = {}
+              for td in s.select("td.value"):
+                  lab = td.find_previous_sibling("td")
+                  if lab: specs.setdefault(lab.get_text(" ", strip=True).lower(), td.get_text(" ", strip=True)[:80])
+              print("SPECS", specs)
+              print("PRODUCT IDS IN PAGE", sorted(set(re.findall(r'1\d{9}(?:-m)?', raw)))[:20])
+          PY
