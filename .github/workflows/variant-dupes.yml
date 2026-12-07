@@ -1,0 +1,25 @@
+name: Variant / duplicate listing crawl
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - name: Collect product links from every listing page
+        run: python vmm_qc_tiles.py --out tiles.csv.gz --delay 1.5
+      - name: Publish to crawl-reports/variants
+        run: |
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone --quiet --branch crawl-reports --single-branch --depth 1 "$REMOTE" pub
+          mkdir -p pub/variants && cp tiles.csv.gz pub/variants/
+          cd pub
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A; git commit -q -m "Listing tiles for variant check" || true
+          git push origin crawl-reports
