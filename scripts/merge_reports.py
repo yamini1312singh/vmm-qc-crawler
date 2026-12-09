@@ -137,6 +137,9 @@ def main(shards_dir, out_dir, prev_dir=None):
             urls = sorted(one_per_product.values())
             if len(urls) < 2:
                 continue
+            # same title + same category (so same brand and colour): only model/pattern differs and there is no identifier to add (9 Dec 2026)
+            if len({"/".join(u.split("/")[4:7]) for u in urls}) == 1:
+                continue
             rows.append({"url": urls[0], "title": t, "issue_type": "Same title on different products",
                          "evidence": f"{len(urls)} products share this title:\n" + "\n".join(urls)})   # one entry per title, all links together
         if re.search(r"delisted|liquidation", t, re.I):
