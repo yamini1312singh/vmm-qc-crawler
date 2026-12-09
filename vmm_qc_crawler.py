@@ -225,7 +225,7 @@ def title_checks(title):
         issues.append(("Title: missing space / odd casing inside word", title))
     if re.search(r"&amp;|&#\d+;", title):
         issues.append(("Title: HTML entity leak", title))
-    if re.search(r"\b(\w+)\s+\1\b", title, re.I):
+    if re.search(r"\b(?!(?:pom|bye|tutu|choo|no|yo|cha|ha|boo|dum|bla|tom)\b)(\w+)\s+\1\b", title, re.I):   # genuine reduplications (Pom Pom) are not mistakes (9 Dec 2026)
         issues.append(("Title: repeated word", title))
     if re.search(r"\d\s?(Kg|KG|kG|Gm|GM|gm|Ltr|ltr|ML|Ml)\b", title):
         issues.append(("Title: non-standard unit (use kg, g, L, ml)", title))
