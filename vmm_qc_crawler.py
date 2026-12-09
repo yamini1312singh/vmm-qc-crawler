@@ -220,7 +220,7 @@ def title_checks(title):
     issues = []
     if title != title.strip() or "  " in title:
         issues.append(("Title: extra/trailing space", title))
-    plain = re.sub(r"#\w+|KitKat|iPhone|YouTube|WhatsApp|ToyBharat|ToyZone|VapoRub", "", title)   # brand names written with an inner capital (9 Dec 2026)
+    plain = re.sub(r"#\w+|KitKat|iPhone|YouTube|WhatsApp|ToyBharat|ToyZone|VapoRub|ReGen|GlucoPlus", "", title)   # brand names written with an inner capital (9 Dec 2026)
     if re.search(r"[a-z][A-Z][a-z]", plain) and not re.search(r"\b(Mc|Mac|iP|Tre)", plain):
         issues.append(("Title: missing space / odd casing inside word", title))
     if re.search(r"&amp;|&#\d+;", title):
