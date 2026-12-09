@@ -216,6 +216,22 @@ def pack_checks(title, specs):
     return out
 
 
+def _repeated_phrase(title):
+    """Two-word phrase that appears twice in one title (e.g. "Kid's Purple Bag Kid's Purple Polyurethane Bag")."""
+    t = re.sub(r"([a-z])([A-Z])", r"\1 \2", title)
+    w = [x for x in (re.sub(r"[^a-z0-9']", "", x.lower()) for x in t.split()) if x]
+    skip = {"of", "and", "with", "for"}
+    seen = {}
+    for i in range(len(w) - 1):
+        b = (w[i], w[i + 1])
+        if b[0] == b[1] or b[0] in skip or b[1] in skip or b in (("cm", "x"), ("may", "vary"), ("x", "cm")):
+            continue
+        if b in seen and i - seen[b] >= 2:
+            return " ".join(b)
+        seen.setdefault(b, i)
+    return ""
+
+
 def title_checks(title):
     issues = []
     if title != title.strip() or "  " in title:
@@ -227,6 +243,8 @@ def title_checks(title):
         issues.append(("Title: HTML entity leak", title))
     if re.search(r"\b(?!(?:pom|bye|tutu|choo|no|yo|cha|ha|boo|dum|bla|tom)\b)(\w+)\s+\1\b", title, re.I):   # genuine reduplications (Pom Pom) are not mistakes (9 Dec 2026)
         issues.append(("Title: repeated word", title))
+    if _repeated_phrase(title):
+        issues.append(("Title: repeated word", title + "  [phrase repeated: " + _repeated_phrase(title) + "]"))
     if re.search(r"\d\s?(Kg|KG|kG|Gm|GM|gm|Ltr|ltr|ML|Ml)\b", title):
         issues.append(("Title: non-standard unit (use kg, g, L, ml)", title))
     if re.search(r"\d(?:W|JAR|Jar|ml|L|g|kg)\b", title) and re.search(r"\d\s(?:W|JAR)\b", title):
