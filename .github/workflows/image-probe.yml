@@ -1,0 +1,35 @@
+name: Image probe (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      urls: {description: "Space separated product URLs", default: ""}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - env:
+          URLS: ${{ github.event.inputs.urls }}
+        run: |
+          python - <<'PY'
+          import os, re, requests
+          from bs4 import BeautifulSoup
+          for u in os.environ["URLS"].split():
+              raw = requests.get(u, headers={"User-Agent": "Mozilla/5.0 (VMM-QC)"}, timeout=40).text
+              s = BeautifulSoup(raw, "lxml")
+              print("\n#### PAGE", u)
+              print("OGIMG", [m.get("content") for m in s.select("meta[property='og:image']")])
+              imgs = s.select("img")
+              print("IMG COUNT", len(imgs))
+              for i in imgs[:40]:
+                  src = i.get("src") or i.get("data-src") or ""
+                  print("  IMG", i.get("class"), "|", src[:140], "|", (i.get("alt") or "")[:50])
+              for t in s.select("[class*=swatch], [class*=color], [class*=colour]")[:12]:
+                  print("  SW", t.name, t.get("class"), t.get("data-attr-value"), "|", t.get_text(" ", strip=True)[:60], "|", (t.get("title") or t.get("aria-label") or ""))
+              print("DESC", len(s.select_one(".description-and-detail, [class*=description]").get_text(" ", strip=True)) if s.select_one(".description-and-detail, [class*=description]") else None)
+              print("SPEC rows", len(s.select("td.value")))
+          PY
