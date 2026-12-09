@@ -319,7 +319,7 @@ def check_page(url, html, images=False):
     variants = variant_jsons(raw_soup) if not re.search(r"Country of origin", base_labels, re.I) else []
     specs = page_specs(soup, variants)
     # Colour in title (Apparel, footwear, bags, belts). If the swatch under 'SELECT COLOR' says 'Assorted', the title must NOT carry a colour name (4 Dec 2026)
-    if title and colour_expected(url):
+    if title and (colour_expected(url) or re.search(r"lunch[- ]?box", title + " " + url, re.I)):   # lunch boxes: colour should be in the title (9 Dec 2026)
         if re.search(r"assorted", selected_colour or "", re.I):
             if COLOUR_RE.search(title):
                 issues.append(("Title: colour written but colour is 'Assorted'", title))
