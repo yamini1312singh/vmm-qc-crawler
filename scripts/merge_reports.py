@@ -137,6 +137,8 @@ def main(shards_dir, out_dir, prev_dir=None):
             urls = sorted(one_per_product.values())
             if len(urls) < 2:
                 continue
+            if re.search(r"may vary", t, re.I):      # 'Design/Color May Vary' titles are identical on purpose (9 Dec 2026)
+                continue
             # same title + same category (so same brand and colour): only model/pattern differs and there is no identifier to add (9 Dec 2026)
             if len({"/".join(u.split("/")[4:7]) for u in urls}) == 1:
                 continue
