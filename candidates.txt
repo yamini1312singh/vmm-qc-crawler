@@ -1,0 +1,43 @@
+ISSUE:repeated word	https://www.vishalmegamart.com/en-in/kids-and-infants/sports-and-toys/soft-toys/stuffy-soft-soft-teddy/1232018296.html
+ISSUE:repeated word	https://www.vishalmegamart.com/en-in/kids-and-infants/sports-and-toys/soft-toys/stuffy-soft-soft-teddy/1232018295.html
+ISSUE:missing space	https://www.vishalmegamart.com/en-in/kids-and-infants/sports-and-toys/infant-toys/toyzone-kids-plastic-chair/1232018938.html
+ISSUE:missing space	https://www.vishalmegamart.com/en-in/kids-and-infants/sports-and-toys/infant-toys/toyzone-kids-doraemon-plastic-chair/1232018936.html
+ISSUE:Country of origin	https://www.vishalmegamart.com/en-in/kids-and-infants/sports-and-toys/outdoor-games/buchi-clear-wooden-bat/1230005713.html
+ISSUE:Country of origin	https://www.vishalmegamart.com/en-in/appliances/home-appliances/irons-and-iron-boards/havells-iron/1265009133.html
+ISSUE:colour missing	https://www.vishalmegamart.com/en-in/kids-and-infants/kids-accessories/school-bags/brink-kids-jute-bag/1240020970.html
+ISSUE:colour missing	https://www.vishalmegamart.com/en-in/kids-and-infants/kids-accessories/school-bags/striders-kids-fabric-princess-bag/1232018590.html
+ISSUE:colour missing	https://www.vishalmegamart.com/en-in/women/accessories/sunglasses-and-belts/brink-womens-plastic-gradient-wayfarer-sunglasses/1242004039.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/glasses-jugs-and-bottles/home-select-900ml-thermoware-bottle/1211010755.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/kitchenware/kitchen-storage-and-containers/home-select-750ml-stainless-steel-container/1210006064.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/kitchenware/kitchen-storage-and-containers/home-finery-200ml-glass-jar-set-of-4/1212008774.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/pens-stationery-and-office-supplies-multipurpose-scissor-20.5cm/1210005368.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/art-and-craft-supplies/luxor-sketch-pen-24-shades/1233008415.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/glasses-jugs-and-bottles/home-select-500ml-thermoware-bottle/1211011587.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-furnishing/bath-linens/home-beautiful-400-gsm-brown-cotton-hand-towel/1220023626.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/cleaning-and-bath/brushes-and-scrubbers-plastic-utensil-brush-kit/1211007914.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-organization-and-d%C3%A9cor/gardening-accessories/home-select-grey-plastic-planter/1211010606.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-furnishing/carpet-and-rugs/home-beautiful-multicolor-polyester-door-mat/1220024451.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-furnishing/bath-linens/home-beautiful-280-gsm-coral-microfiber-baby-towel/1220025838.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/cleaning-and-bath/brooms-mops-and-dustbins/home-select-stainless-steel-floor-wiper-with-handle/1211006831.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/kitchenware/kitchen-storage-and-containers/home-select-steel-lunch-box-2-containers-and-bag/1210007449.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/plates-bowls-and-cutlery/cello-opalware-dinner-plate/1212008969.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/plates-bowls-and-cutlery/home-select-steel-plate/1210007613.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/cups-and-mugs/home-finery-250ml-stoneware-soup-set-of-6/1212010637.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/pens-stationery-and-office-supplies/cello-blue-gel-pen-set-of-5/1233008482.html
+SAMPLE	https://www.vishalmegamart.com/en-in/appliances/kitchen-appliances/rice-cooker/tandem-1.8l-electric-rice-cooker/1265007790.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/kitchenware/strainers-and-other-tools/home-select-steel-soup-strainer/1210004533.html
+SAMPLE	https://www.vishalmegamart.com/en-in/travel/trolleys/trolleys/safari-4-wheel-hard-trolley-small/1250006332.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-furnishing/pillow-cushions-and-covers/home-beautiful-decorative-cushion-with-modern-design/1220019393.html
+SAMPLE	https://www.vishalmegamart.com/en-in/travel/trolleys/trolleys/aristocrat-by-vip-8-wheel-blue-hardcase-trolley-medium/1250006891.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-organization-and-d%C3%A9cor/storage-and-organization/home-select-4-tier-plastic-multi-drawer-organizer/1211007094.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/pens-stationery-and-office-supplies/saya-polypropylene-file-folder/1233006843.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/glasses-jugs-and-bottles/home-finery-220ml-glass-tumbler-set-of-6/1212009358.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/art-and-craft-supplies/prime-wrapping-papers-se-of-5/1233009442.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/pens-stationery-and-office-supplies/rainbow-pencil-pouch---color%2Fdesign-may-vary/1233008834.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/home-furnishing/bath-linens/home-beautiful-300-gsm-yellow-cotton-bath-towel/1220027267.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/stationery/diaries-and-notepads/ranka-160-page-diary-set-of-2/1233009022.html
+SAMPLE	https://www.vishalmegamart.com/en-in/appliances/home-appliances/lighting-and-electricals/tandem-6wled-rechargeable-lantern/1265011391.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/tableware-and-dinnerware/plates-bowls-and-cutlery/home-finery-melamine-bowl/1212011115.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/kitchenware/kitchen-storage-and-containers/home-select-plastic-container-set-of-4/1211007369.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/cleaning-and-bath/bathroom-accessories/home-select-orange-plastic-bath-stool/1211009360.html
+SAMPLE	https://www.vishalmegamart.com/en-in/home-and-kitchen/cleaning-and-bath/bathroom-accessories/home-select-5l-plastic-bucket-color%2Fdesign-may-vary/1211009196.html
