@@ -1,0 +1,27 @@
+name: Delivery-days placeholder scan (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scan:
+    strategy:
+      matrix: {shard: ["1/4", "2/4", "3/4", "4/4"]}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - name: Scan product pages
+        run: python vmm_assurance_scan.py --out scan.csv.gz --delay 1.0 --shard ${{ matrix.shard }}
+      - name: Publish to crawl-reports assurance
+        if: always()
+        run: |
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone --quiet --branch crawl-reports --single-branch --depth 1 "$REMOTE" pub
+          mkdir -p pub/assurance && N=$(echo '${{ matrix.shard }}' | cut -c1); cp scan.csv.gz pub/assurance/scan_$N.csv.gz
+          cd pub; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A; git commit -q -m "Assurance scan shard $N" || true
+          for i in 1 2 3 4 5; do git pull -q --rebase origin crawl-reports && git push origin crawl-reports && break; sleep 8; done
