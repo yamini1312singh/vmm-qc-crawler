@@ -169,7 +169,7 @@ TITLE_COLOUR_WORDS = ("black white red blue navy green yellow pink purple orange
                 "peach lavender khaki tan gold silver rust coral turquoise burgundy magenta charcoal wine mint lilac rose copper "
                 "bronze indigo aqua ivory camel coffee denim ecru mauve fuchsia violet lemon sand stone taupe nude pista rani "
                 "mocha chocolate steel slate lime cherry pearl multicolour multicolor multicolored multicoloured multi "
-                "off-white offwhite sky").split()
+                "off-white offwhite sky golden rosegold gunmetal silvery maroon").split()
 _COLOUR_WORD_RE = re.compile(r"(?<![A-Za-z])(?i:" + "|".join(TITLE_COLOUR_WORDS) + r")(?![a-z])")
 # Brand names that start with a colour word are not colours (Gold Foil, Yellow Hippo, Black Tie, Pink Almirah)
 BRAND_COLOUR_PREFIX = re.compile(r"^\s*(gold foil|yellow hippo|black tie|pink almirah)\b", re.I)
