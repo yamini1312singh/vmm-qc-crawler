@@ -141,9 +141,10 @@ def build_sku_map(urls):
 GM_PRODUCT_SLUG = re.compile(r"(^|-)(bags?|backpacks?|trolleys?|pouch(es)?|duffle|hair-accessories|belts?|sunglasses|caps?|hats?)(-|$)")
 
 
+# Standing rule (10 Dec 2026): stoles, scarves and shawls also go to General Merchandise (Jagdish).
 # Standing rule (4 Dec 2026): baby sippers and shakers, baby walkers, sippers, rainwear, umbrellas move from Apparel to General Merchandise (Jagdish).
 # Colour in the title is not required for them.
-GM_MOVED_SUB = re.compile(r"sipper|shaker|walker|rainwear|umbrella")
+GM_MOVED_SUB = re.compile(r"sipper|shaker|walker|rainwear|umbrella|stole|scarf|scarves|shawl")
 GM_MOVED_SLUG = re.compile(r"sipper|shaker|walker|rainwear|umbrella")
 
 
