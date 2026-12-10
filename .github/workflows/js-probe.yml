@@ -1,0 +1,36 @@
+name: Return-window JS probe (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      url: {description: "Product page URL", default: "https://www.vishalmegamart.com/en-in/travel/backpacks/backpacks/safari-blue-backpack-27l-approx/1250006135.html"}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml
+      - env:
+          U: ${{ github.event.inputs.url }}
+        run: |
+          python - <<'PY'
+          import os, re, requests
+          from urllib.parse import urljoin
+          from bs4 import BeautifulSoup
+          u = os.environ["U"]; H = {"User-Agent": "Mozilla/5.0 (VMM-QC)"}
+          raw = requests.get(u, headers=H, timeout=40).text
+          s = BeautifulSoup(raw, "lxml")
+          for m in re.finditer(r".{200}return-window.{300}", raw, re.S): print("HTML_CTX:", re.sub(r"\s+", " ", m.group(0)))
+          for m in re.finditer(r".{100}(asset-[a-z]+-quality|quality-assurance).{150}", raw, re.S|re.I): print("ASSET_CTX:", re.sub(r"\s+", " ", m.group(0)))
+          srcs = [urljoin(u, t["src"]) for t in s.find_all("script", src=True)]
+          print("SCRIPTS", len(srcs))
+          for src in srcs:
+              try: js = requests.get(src, headers=H, timeout=40).text
+              except Exception as e: print("ERR", src, e); continue
+              hits = [m.start() for m in re.finditer(r"return-window|returnWindow|return_window|quality-assurance|qualityAssurance", js)]
+              if hits: print("JS", src, len(js), len(hits))
+              for h in hits[:6]: print("  CTX:", re.sub(r"\s+", " ", js[max(0, h-300): h+400]))
+          for t in s.find_all("script"):
+              if not t.get("src") and t.string and re.search(r"return-window|returnWindow|quality", t.string): print("INLINE:", re.sub(r"\s+", " ", t.string)[:1500])
+          PY
