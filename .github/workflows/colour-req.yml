@@ -1,0 +1,24 @@
+name: Colour request (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install requests beautifulsoup4 lxml pillow
+      - run: python vmm_color_req.py
+      - name: Publish to crawl-reports
+        if: always()
+        run: |
+          REMOTE="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git clone --quiet --branch crawl-reports --single-branch --depth 1 "$REMOTE" pub
+          rm -rf pub/colourreq; cp -r colourreq pub/colourreq
+          cd pub; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A; git commit -q -m "Colour request pages and images" || true
+          for i in 1 2 3 4 5; do git pull -q --rebase origin crawl-reports && git push origin crawl-reports && break; sleep 8; done
