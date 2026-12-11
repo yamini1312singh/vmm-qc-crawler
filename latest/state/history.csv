@@ -353,3 +353,12 @@ date,run_id,mode,pages_crawled,issue_type,open_mistakes
 2026-12-07,47766270706,full,21871,Known typo on page,905
 2026-12-07,47766270706,full,21871,Title: colour missing,5537
 2026-12-07,47766270706,full,21871,Duplicate listing,3
+2026-12-11,48715754703,full,21548,No product description,7043
+2026-12-11,48715754703,full,21548,Title: repeated word,671
+2026-12-11,48715754703,full,21548,Title: missing space / odd casing inside word,20
+2026-12-11,48715754703,full,21548,Country of origin missing,16
+2026-12-11,48715754703,full,21548,Same title on different products,54
+2026-12-11,48715754703,full,21548,Known typo on page,925
+2026-12-11,48715754703,full,21548,Title: colour missing,5604
+2026-12-11,48715754703,full,21548,Duplicate listing,3
+2026-12-11,48715754703,full,21548,Colour in title differs from selected colour,2
