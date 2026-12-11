@@ -330,7 +330,9 @@ def check_page(url, html, images=False):
     # Country of origin is only required for electronics (appliances) and toys
     if ("/appliances/" in url or "toy" in url.lower()) and not re.search(r"Country of origin", vtext, re.I):
         issues.append(("Country of origin missing", ""))
-    desc = soup.select_one("[class*=description], #description, .product-description")
+    # Use the longest description-like block: the first match can be a promo box ("Buy @ Rs 229", js-promo-description) that is not the product description (fixed 11 Dec 2026)
+    _descs = [e for e in soup.select("[class*=description], #description, .product-description") if "promo" not in " ".join(e.get("class") or [])]
+    desc = max(_descs, key=lambda e: len(clean(e.get_text())), default=None)
     vdesc = any(len(clean(BeautifulSoup((v.get("product") or {}).get("longDescription") or "", "lxml").get_text())) >= 40 for v in variants)
     if (not desc or len(clean(desc.get_text())) < 40) and not vdesc:
         issues.append(("No product description", ""))
